@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Criatura Crunch – O Monstro (1996) | Preservado e remasterizado</title>
+<meta name="description" content="O clássico de CD-ROM de 1996, preservado e remasterizado em HD para jogar grátis no navegador, no PC, Android e iPhone. Com a dublagem brasileira, as vozes originais em inglês e a versão holandesa Monster Mix, e legendas opcionais.">
+<meta name="theme-color" content="#120a05">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="apresentacao/icon-192.png">
+<link rel="apple-touch-icon" href="ui/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://criatura-crunch.pages.dev/">
+<meta property="og:title" content="Criatura Crunch – O Monstro (1996), de volta em HD">
+<meta property="og:description" content="O clássico de 1996 preservado e remasterizado. Jogue grátis no navegador, no PC, Android e iPhone, em português, inglês ou holandês.">
+<meta property="og:image" content="https://criatura-crunch.pages.dev/apresentacao/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@phlisboa">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #120a05; --bg2: #1d1209; --card: #241709; --line: rgba(232,181,58,.25);
+    --fg: #f6eedb; --muted: #c9b99a; --accent: #f2c03d; --hot: #ff5a1f; --green: #8fd14f;
+    --head: "Luckiest Guy", "Arial Black", Impact, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 Nunito, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  html[lang=en] .pt, html[lang=en] .nl, html[lang=pt-BR] .en, html[lang=pt-BR] .nl, html[lang=nl] .pt, html[lang=nl] .en { display: none !important; }
+  a { color: var(--accent); }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  h1, h2, h3 { font-family: var(--head); font-weight: 400; letter-spacing: .5px; line-height: 1.1; margin: 0; }
+  h2 { font-size: clamp(32px, 5vw, 48px); color: var(--accent); text-shadow: 3px 3px 0 #000; margin-bottom: 10px; }
+  h3 { font-size: 22px; color: var(--fg); }
+  section { padding: 72px 0; }
+  .kicker { color: var(--hot); font-weight: 800; text-transform: uppercase; letter-spacing: 2px; font-size: 14px; margin-bottom: 6px; }
+  .lead { color: var(--muted); font-size: 19px; max-width: 760px; margin: 0 0 28px; }
+
+  /* barra do topo */
+  nav { position: sticky; top: 0; z-index: 20; background: rgba(18,10,5,.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
+  nav .brand { font-family: var(--head); font-size: 22px; color: var(--accent); text-decoration: none; white-space: nowrap; }
+  nav .links { display: flex; gap: 18px; margin-left: auto; }
+  nav .links a { color: var(--fg); text-decoration: none; font-weight: 700; font-size: 15px; opacity: .85; }
+  nav .links a:hover { opacity: 1; color: var(--accent); }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
+  .lang button { background: none; border: 0; color: var(--fg); font: 800 13px Nunito, sans-serif; padding: 6px 11px; cursor: pointer; }
+  .lang button.on { background: var(--accent); color: #241703; }
+  nav .play-mini { background: var(--hot); color: #fff; text-decoration: none; font-weight: 800; padding: 7px 14px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
+  @media (max-width: 860px) { nav .links { display: none; } nav .lang { margin-left: auto; } }
+  @media (max-width: 380px) { nav .brand { font-size: 18px; } }
+
+  /* capa */
+  .hero { position: relative; min-height: min(92vh, 860px); display: flex; align-items: center; text-align: center; overflow: hidden; padding: 40px 0 60px; }
+  .hero::before { content: ""; position: absolute; inset: 0; background: url(ui/menu-bg.webp) center/cover no-repeat; transform: scale(1.04); filter: saturate(1.1); }
+  .hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(18,10,5,.35) 0%, rgba(18,10,5,.75) 60%, var(--bg) 100%), linear-gradient(180deg, transparent 60%, var(--bg)); }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero .logo { width: min(440px, 80vw, 62vh); height: auto; margin: 0 auto 6px; filter: drop-shadow(0 8px 24px rgba(0,0,0,.6)); }
+  .hero .year { display: inline-block; font-family: var(--head); font-size: 20px; background: #000; color: var(--accent); padding: 4px 14px 2px; border-radius: 8px; transform: rotate(-3deg); margin-bottom: 18px; box-shadow: 3px 3px 0 var(--hot); }
+  .hero p.tag { font-size: clamp(19px, 2.6vw, 24px); font-weight: 800; max-width: 720px; margin: 0 auto 28px; text-shadow: 0 2px 8px #000; }
+  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; font: 400 22px/1 var(--head); letter-spacing: .8px; padding: 16px 26px 13px; border-radius: 14px; text-decoration: none; border: 3px solid #000; box-shadow: 4px 4px 0 #000; transition: transform .1s, box-shadow .1s; cursor: pointer; }
+  .btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 #000; }
+  .btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #000; }
+  .btn.play { background: var(--accent); color: #241703; font-size: 28px; }
+  .btn.alt { background: var(--fg); color: #241703; }
+  .btn.apk { background: var(--green); color: #12260a; }
+  .btn svg { width: 1em; height: 1em; flex: none; }
+  .badges { margin-top: 22px; display: flex; gap: 10px 18px; justify-content: center; flex-wrap: wrap; color: var(--fg); font-weight: 700; font-size: 15px; text-shadow: 0 1px 4px #000; }
+  .badges span::before { content: "✓ "; color: var(--green); }
+
+  /* números */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 36px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; text-align: center; }
+  .stat b { display: block; font: 400 36px/1 var(--head); color: var(--accent); margin-bottom: 6px; }
+  .stat span { color: var(--muted); font-size: 15px; }
+  @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .twocol { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
+  .twocol p { margin: 0 0 14px; }
+  .covers { display: flex; gap: 14px; justify-content: center; }
+  .covers img { width: 31%; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+  .covers img:nth-child(1) { transform: rotate(-4deg); } .covers img:nth-child(3) { transform: rotate(4deg); }
+  @media (max-width: 860px) { .twocol { grid-template-columns: 1fr; } }
+
+  /* antes e depois */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tabs button { background: var(--card); border: 1px solid var(--line); color: var(--fg); font: 700 15px Nunito, sans-serif; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+  .tabs button.on { background: var(--accent); color: #241703; border-color: var(--accent); }
+  .cmp { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; border: 3px solid #000; box-shadow: 6px 6px 0 #000; background: #000; user-select: none; -webkit-user-select: none; touch-action: pan-y; max-width: 960px; }
+  .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .cmp .before { clip-path: inset(0 calc(100% - var(--x, 50%)) 0 0); }
+  .cmp .bar { position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 10px rgba(0,0,0,.6); pointer-events: none; }
+  .cmp .knob { position: absolute; top: 50%; left: var(--x, 50%); width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: var(--accent); border: 3px solid #000; display: grid; place-items: center; font: 900 18px Nunito, sans-serif; color: #000; pointer-events: none; }
+  .cmp .lbl { position: absolute; top: 12px; font: 400 16px/1 var(--head); padding: 6px 10px 4px; border-radius: 8px; background: rgba(0,0,0,.75); color: #fff; pointer-events: none; }
+  .cmp .lbl.l { left: 12px; } .cmp .lbl.r { right: 12px; color: var(--accent); }
+  .cmp input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .hint { color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+  /* tabela */
+  .table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 40px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .table th, .table td { padding: 13px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .table tr:last-child td { border-bottom: 0; }
+  .table thead th { background: #000; font: 400 18px var(--head); letter-spacing: .5px; }
+  .table thead th:nth-child(2) { color: var(--muted); } .table thead th:nth-child(3) { color: var(--accent); }
+  .table td:first-child { font-weight: 800; color: var(--muted); width: 22%; }
+  .table td:nth-child(3) { color: var(--fg); }
+  @media (max-width: 640px) {
+    .table thead { display: none; }
+    .table, .table tbody, .table tr, .table td { display: block; width: 100% !important; }
+    .table tr { border-bottom: 1px solid var(--line); padding: 10px 0; }
+    .table td { border: 0; padding: 4px 16px; }
+    .table td:nth-child(2)::before { content: "1996: "; font-weight: 800; color: var(--muted); }
+    .table td:nth-child(3)::before { content: "Hoje: "; font-weight: 800; color: var(--accent); }
+    html[lang=en] .table td:nth-child(3)::before { content: "Now: "; }
+    html[lang=nl] .table td:nth-child(3)::before { content: "Nu: "; }
+  }
+
+  /* novidades */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .feat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .feat .ico { font-size: 34px; line-height: 1; margin-bottom: 10px; }
+  .feat h3 { margin-bottom: 6px; color: var(--accent); }
+  .feat p { margin: 0; color: var(--muted); font-size: 16px; }
+  .feat.hunt { border-color: var(--hot); background: linear-gradient(160deg, #3a1a0b, var(--card) 70%); }
+  .tagnew { display: inline-block; margin-top: 12px; background: var(--hot); color: #fff; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; padding: 3px 10px; border-radius: 999px; }
+  .rank .modes { display: flex; gap: 8px; margin-bottom: 10px; }
+  .rank .modes button { flex: 1; background: #000; border: 2px solid var(--line); color: var(--fg); font: 400 17px/1 var(--head); letter-spacing: .5px; padding: 10px 8px 7px; border-radius: 12px; cursor: pointer; }
+  .rank .modes button.on { border-color: var(--accent); color: var(--accent); }
+
+  /* ranking */
+  .rank { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; max-width: 520px; }
+  .rank::before { content: "● AO VIVO"; display: block; font: 800 11px Nunito, sans-serif; letter-spacing: 1.5px; color: #ff5a1f; margin-bottom: 8px; animation: vivo 1.6s ease-in-out infinite; }
+  @keyframes vivo { 50% { opacity: .35; } }
+  html[lang=en] .rank::before, html[lang=nl] .rank::before { content: "● LIVE"; }
+  .rank .flag { flex: none; width: 22px; height: 15px; margin-top: 5px; border-radius: 2px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+  .rank .flag svg { display: block; width: 100%; height: 100%; }
+  .rank ol { list-style: none; margin: 10px 0 0; padding: 0; }
+  .rank li { display: flex; gap: 12px; padding: 8px 4px; border-bottom: 1px dashed var(--line); }
+  .rank li:last-child { border: 0; }
+  .rank .p { width: 28px; font-weight: 800; color: var(--muted); } .rank .n { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .rank .t { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--accent); }
+  .rank li:nth-child(1) .p { color: #ffd34d; }
+  .rankbox { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  @media (max-width: 860px) { .rankbox { grid-template-columns: 1fr; } }
+
+  /* instalar */
+  .install { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .os { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .os { grid-template-columns: 1fr; } }
+  .oscard { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; }
+  .oscard.me { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(242,192,61,.15); }
+  .oscard .you { display: none; align-self: flex-start; background: var(--accent); color: #241703; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .oscard.me .you { display: inline-block; }
+  .oscard h3 { font-size: 26px; margin-bottom: 4px; }
+  .oscard .sub { color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+  .oscard ol { margin: 0 0 14px; padding-left: 22px; } .oscard li { margin-bottom: 8px; }
+  .oscard .btn { font-size: 19px; padding: 13px 18px 10px; align-self: flex-start; margin: 4px 0 14px; }
+  .oscard .or { font-weight: 800; color: var(--accent); margin: 6px 0 8px; }
+  .note { font-size: 14px; color: var(--muted); background: rgba(0,0,0,.25); border-left: 3px solid var(--hot); padding: 10px 12px; border-radius: 6px; margin-top: auto; }
+  kbd { background: #000; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font: 700 14px Nunito, sans-serif; }
+
+  /* perguntas */
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; max-width: 860px; }
+  summary { font-weight: 800; cursor: pointer; }
+  details p { margin: 10px 0 0; color: var(--muted); }
+
+  /* final */
+  .final { text-align: center; position: relative; overflow: hidden; }
+  .final h2 { font-size: clamp(36px, 6vw, 64px); }
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; text-align: center; color: var(--muted); font-size: 14px; }
+  footer .by { font: 400 22px var(--head); color: var(--fg); margin-bottom: 8px; }
+  footer .soc { display: flex; gap: 18px; justify-content: center; margin: 12px 0 20px; font-weight: 800; font-size: 16px; }
+  footer .soc a { text-decoration: none; }
+  footer .legal { max-width: 760px; margin: 0 auto; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#">Criatura Crunch</a>
+    <div class="links">
+      <a href="#projeto"><span class="pt">O projeto</span><span class="en">The project</span><span class="nl">Het project</span></a>
+      <a href="#antes-depois"><span class="pt">Antes e depois</span><span class="en">Before &amp; after</span><span class="nl">Voor en na</span></a>
+      <a href="#novidades"><span class="pt">Novidades</span><span class="en">What's new</span><span class="nl">Wat is er nieuw</span></a>
+      <a href="#instalar"><span class="pt">Instalar</span><span class="en">Install</span><span class="nl">Installeren</span></a>
+    </div>
+    <div class="lang"><button data-l="pt">PT</button><button data-l="en">EN</button><button data-l="nl">NL</button></div>
+    <a class="play-mini" href="jogar"><span class="pt">Jogar</span><span class="en">Play</span><span class="nl">Spelen</span></a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <img class="logo pt" src="ui/logo-pt.webp" alt="Criatura Crunch – O Monstro" width="977" height="631">
+    <img class="logo en" src="ui/logo-en.webp" alt="Creature Crunch" width="975" height="573">
+    <img class="logo nl" src="ui/logo-nl.webp" alt="Monster Mix">
+    <div class="year">1996 → 2026</div>
+    <p class="tag">
+      <span class="pt">O clássico de CD-ROM de 1996 está de volta, preservado e remasterizado em HD. Jogue grátis, direto no navegador.</span>
+      <span class="en">The 1996 CD-ROM classic is back, preserved and remastered in HD. Play it free, right in your browser.</span><span class="nl">De cd-romklassieker uit 1996 is terug, bewaard en geremasterd in HD. Speel gratis, gewoon in je browser.</span>
+    </p>
+    <div class="cta">
+      <a class="btn play" href="jogar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg><span class="pt">Jogar agora</span><span class="en">Play now</span><span class="nl">Nu spelen</span></a>
+      <a class="btn alt" href="#instalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="pt">Instalar no celular</span><span class="en">Install on phone</span><span class="nl">Op je telefoon zetten</span></a>
+    </div>
+    <div class="badges">
+      <span class="pt">Grátis</span><span class="en">Free</span><span class="nl">Gratis</span>
+      <span class="pt">Sem cadastro</span><span class="en">No sign-up</span><span class="nl">Geen account nodig</span>
+      <span>PC · Android · iPhone</span>
+      <span class="pt">Dublado em português</span><span class="en">Original English voices</span><span class="nl">Nederlands gesproken</span>
+    </div>
+  </div>
+</header>
+
+<section id="projeto">
+  <div class="wrap">
+    <div class="twocol">
+      <div>
+        <div class="kicker"><span class="pt">O projeto</span><span class="en">The project</span><span class="nl">Het project</span></div>
+        <h2><span class="pt">Um jogo que quase se perdeu</span><span class="en">A game that was almost lost</span><span class="nl">Een spel dat bijna verloren ging</span></h2>
+        <p class="pt">Em 1996, a Class6 Interactive, um estúdio de animação de Hollywood, lançou <b>Creature Crunch</b>: uma aventura de apontar e clicar com cara de desenho animado, feita por artistas que vieram de <i>Ren &amp; Stimpy</i>. No Brasil ele chegou como <b>Criatura Crunch – O Monstro</b>, todo dublado, e foi parar até nas bancas, na coleção Super Games Folha. Em 1998 saiu na Holanda como <b>Monster Mix</b>, também com dublagem própria.</p>
+        <p class="pt">O problema: ele só roda em Windows 95 com CD-ROM. Nos computadores de hoje, não abre mais.</p>
+        <p class="pt">Este projeto reconstruiu o jogo do zero para rodar no navegador, com toda a história, as vozes e os enigmas do original. E aproveitou para deixar a arte em HD, corrigir bugs antigos e trazer extras que o jogo nunca teve, como as três versões num jogo só e legendas nas três línguas.</p>
+        <p class="en">In 1996, Class6 Interactive, a Hollywood animation studio, released <b>Creature Crunch</b>: a cartoon point-and-click adventure made by artists who came from <i>Ren &amp; Stimpy</i>. In Brazil it came out as <b>Criatura Crunch – O Monstro</b>, fully dubbed in Portuguese, and was even sold at newsstands in the Super Games Folha collection. In 1998 it reached the Netherlands as <b>Monster Mix</b>, with its own Dutch dub.</p><p class="nl">In 1996 bracht Class6 Interactive, een animatiestudio uit Hollywood, <b>Creature Crunch</b> uit: een tekenfilmavontuur om te point-and-clicken, gemaakt door tekenaars van <i>Ren &amp; Stimpy</i>. In Nederland verscheen het in 1998 als <b>Monster Mix</b>, helemaal in het Nederlands. In Brazilië heette het <b>Criatura Crunch – O Monstro</b>, in het Portugees nagesynchroniseerd en zelfs in de kiosk te koop.</p>
+        <p class="en">The problem: it only runs on Windows 95 with a CD-ROM. On today's computers, it won't even open.</p><p class="nl">Het probleem: het draait alleen op Windows 95 met een cd-rom. Op de computers van nu start het niet eens.</p>
+        <p class="en">This project rebuilt the game from scratch to run in the browser, keeping the story, voices and puzzles of the original. Along the way it got HD art, fixes for old bugs and extras the game never had, like all three versions in one game and subtitles in three languages.</p><p class="nl">Dit project bouwde het spel opnieuw op om in de browser te draaien, met het verhaal, de stemmen en de puzzels van het origineel. Onderweg kreeg het HD-tekeningen, oplossingen voor oude bugs en extra's die het spel nooit had, zoals alle drie de versies in één spel en ondertitels in drie talen.</p>
+      </div>
+      <div class="covers">
+        <img src="apresentacao/capa-br.webp" alt="Capa brasileira" loading="lazy">
+        <img src="apresentacao/capa-us.webp" alt="US box" loading="lazy">
+        <img src="apresentacao/capa-folha.webp" alt="Super Games Folha" loading="lazy">
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>20.000+</b><span class="pt">desenhos feitos à mão</span><span class="en">hand-drawn frames</span><span class="nl">handgetekende beelden</span></div>
+      <div class="stat"><b>3</b><span class="pt">idiomas: dublagem BR, vozes originais e dublagem holandesa</span><span class="en">languages: Brazilian dub, original voices and Dutch dub</span><span class="nl">talen: Braziliaans, de originele Engelse stemmen en Nederlands</span></div>
+      <div class="stat"><b>2x</b><span class="pt">mais resolução: 1280×960</span><span class="en">the resolution: 1280×960</span><span class="nl">de resolutie: 1280×960</span></div>
+      <div class="stat"><b>0</b><span class="pt">instalação: abre no navegador</span><span class="en">installs needed: it opens in the browser</span><span class="nl">installaties nodig: het opent in de browser</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="antes-depois" style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="kicker"><span class="pt">Antes e depois</span><span class="en">Before &amp; after</span><span class="nl">Voor en na</span></div>
+    <h2><span class="pt">1996 x Remaster</span><span class="en">1996 vs. Remaster</span><span class="nl">1996 tegen Remaster</span></h2>
+    <p class="lead"><span class="pt">Cada cenário e personagem foi ampliado com IA e retocado num estilo de desenho mais vivo, sem mudar nada da jogabilidade. Arraste para comparar.</span><span class="en">Every background and character was upscaled with AI and retouched in a livelier cartoon style, without changing any of the gameplay. Drag to compare.</span><span class="nl">Elke achtergrond en elk personage is met AI vergroot en bijgewerkt in een levendigere tekenfilmstijl, zonder iets aan het spel te veranderen. Sleep om te vergelijken.</span></p>
+    <div class="tabs" id="rooms">
+      <button data-r="saguao" class="on"><span class="pt">Saguão</span><span class="en">Foyer</span><span class="nl">Hal</span></button>
+      <button data-r="laboratorio"><span class="pt">Laboratório</span><span class="en">Lab</span><span class="nl">Lab</span></button>
+      <button data-r="sala-de-jogos"><span class="pt">Sala de Jogos</span><span class="en">Game Room</span><span class="nl">Speelkamer</span></button>
+      <button data-r="cozinha"><span class="pt">Cozinha</span><span class="en">Kitchen</span><span class="nl">Keuken</span></button>
+      <button data-r="biblioteca"><span class="pt">Biblioteca</span><span class="en">Library</span><span class="nl">Bibliotheek</span></button>
+      <button data-r="banheiro"><span class="pt">Banheiro</span><span class="en">Bathroom</span><span class="nl">Badkamer</span></button>
+    </div>
+    <div class="cmp" id="cmp">
+      <img class="after" src="apresentacao/saguao-2026.webp" alt="Remaster" width="1024" height="768">
+      <img class="before" src="apresentacao/saguao-1996.webp" alt="1996" width="1024" height="768">
+      <div class="bar"></div><div class="knob">⇆</div>
+      <div class="lbl l">1996</div><div class="lbl r">REMASTER</div>
+      <input type="range" min="0" max="100" value="50" aria-label="Comparar">
+    </div>
+    <div class="hint"><span class="pt">Imagens reais do jogo, sem filtro de divulgação.</span><span class="en">Real in-game images, no marketing filter.</span><span class="nl">Echte beelden uit het spel, zonder reclamefilter.</span></div>
+
+    <table class="table">
+      <thead><tr><th></th><th><span class="pt">Original (1996)</span><span class="en">Original (1996)</span><span class="nl">Origineel (1996)</span></th><th><span class="pt">Esta versão</span><span class="en">This version</span><span class="nl">Deze versie</span></th></tr></thead>
+      <tbody>
+        <tr><td><span class="pt">Onde roda</span><span class="en">Runs on</span><span class="nl">Draait op</span></td><td><span class="pt">Windows 95 e CD-ROM</span><span class="en">Windows 95 and a CD-ROM</span><span class="nl">Windows 95 en een cd-rom</span></td><td><span class="pt">Qualquer navegador: PC, Mac, Android, iPhone e tablet</span><span class="en">Any browser: PC, Mac, Android, iPhone and tablet</span><span class="nl">Elke browser: pc, Mac, Android, iPhone en tablet</span></td></tr>
+        <tr><td><span class="pt">Imagem</span><span class="en">Graphics</span><span class="nl">Beeld</span></td><td>640×480</td><td><span class="pt">1280×960, arte remasterizada em HD</span><span class="en">1280×960, remastered HD art</span><span class="nl">1280×960, geremasterde HD-tekeningen</span></td></tr>
+        <tr><td><span class="pt">Controles</span><span class="en">Controls</span><span class="nl">Besturing</span></td><td><span class="pt">Mouse</span><span class="en">Mouse</span><span class="nl">Muis</span></td><td><span class="pt">Mouse ou toque na tela</span><span class="en">Mouse or touch</span><span class="nl">Muis of aanraken</span></td></tr>
+        <tr><td><span class="pt">Idioma</span><span class="en">Language</span><span class="nl">Taal</span></td><td><span class="pt">Um CD por idioma</span><span class="en">One CD per language</span><span class="nl">Eén cd per taal</span></td><td><span class="pt">Dublagem brasileira, vozes originais em inglês e dublagem holandesa, no mesmo jogo, com legendas opcionais</span><span class="en">Brazilian dub, original English voices and Dutch dub, in the same game, with optional subtitles</span><span class="nl">Braziliaans, de originele Engelse stemmen en Nederlands, in hetzelfde spel, met ondertitels naar keuze</span></td></tr>
+        <tr><td><span class="pt">Bugs</span><span class="en">Bugs</span><span class="nl">Bugs</span></td><td><span class="pt">Travamentos conhecidos (ex.: chefe final na versão em inglês)</span><span class="en">Known freezes (e.g. the final boss in the English version)</span><span class="nl">Bekende vastlopers (bijv. de eindbaas in de Engelse versie)</span></td><td><span class="pt">Corrigidos</span><span class="en">Fixed</span><span class="nl">Opgelost</span></td></tr>
+        <tr><td><span class="pt">Progresso</span><span class="en">Saves</span><span class="nl">Opslaan</span></td><td><span class="pt">Só naquele PC</span><span class="en">Only on that PC</span><span class="nl">Alleen op die pc</span></td><td><span class="pt">Salva sozinho, e dá para levar o save para outro aparelho</span><span class="en">Saves automatically, and you can move your save to another device</span><span class="nl">Slaat automatisch op, en je kunt je opslag naar een ander apparaat meenemen</span></td></tr>
+        <tr><td><span class="pt">Extras</span><span class="en">Extras</span><span class="nl">Extra's</span></td><td>–</td><td><span class="pt">Time Trial e Caça ao Cérebro com ranking online, 27 conquistas, legendas, Galeria, Jukebox e o visual de 1996 a um clique</span><span class="en">Time Trial and Brain Hunt with online leaderboards, 27 achievements, subtitles, Gallery, Jukebox and the 1996 look one click away</span><span class="nl">Time Trial en Breinjacht met online ranglijsten, 27 prestaties, ondertitels, Galerij, Jukebox en de look van 1996 met één klik</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="novidades">
+  <div class="wrap">
+    <div class="kicker"><span class="pt">Novidades</span><span class="en">What's new</span><span class="nl">Wat is er nieuw</span></div>
+    <h2><span class="pt">O que tem de novo</span><span class="en">What's new</span><span class="nl">Wat is er nieuw</span></h2>
+    <p class="lead"><span class="pt">O jogo é o mesmo de 1996. Estes extras foram feitos para esta edição.</span><span class="en">The game is the same as in 1996. These extras were made for this edition.</span><span class="nl">Het spel is hetzelfde als in 1996. Deze extra's zijn voor deze uitgave gemaakt.</span></p>
+    <div class="grid">
+      <div class="feat"><div class="ico">⏱️</div><h3>Time Trial</h3><p class="pt">Zere o jogo contra o relógio e coloque seu nome no ranking mundial: um ranking só para todos os idiomas, com a bandeira de cada partida.</p><p class="en">Beat the game against the clock and put your name on the worldwide leaderboard: one board for every language, with each run's flag.</p><p class="nl">Speel het spel uit tegen de klok en zet je naam op de wereldwijde ranglijst: één lijst voor alle talen, met de vlag van elke run.</p></div>
+      <div class="feat hunt"><div class="ico">🫙</div><h3><span class="pt">Caça ao Cérebro</span><span class="en">Brain Hunt</span><span class="nl">Breinjacht</span></h3><p class="pt">Um modo novo que libera quando você zera o jogo: ache os 10 potes de cérebro escondidos pela casa em 5 minutos. Os esconderijos mudam a cada partida, e tem ranking próprio.</p><p class="en">A new mode you unlock by beating the game: find the 10 brain jars hidden around the mansion in 5 minutes. The hiding spots change every run, and it has its own leaderboard.</p><p class="nl">Een nieuwe modus die vrijkomt als je het spel uitspeelt: vind in 5 minuten de 10 breinpotten die in het huis verstopt zijn. De verstopplekken veranderen elke keer, en er is een eigen ranglijst.</p><div class="tagnew"><span class="pt">Libera ao zerar</span><span class="en">Unlocks after the ending</span><span class="nl">Komt vrij na het einde</span></div></div>
+      <div class="feat"><div class="ico">🏆</div><h3><span class="pt">27 conquistas</span><span class="en">27 achievements</span><span class="nl">27 prestaties</span></h3><p class="pt">Desafios para quem já conhece a casa do Dr. Drod de cor.</p><p class="en">Challenges for those who know Dr. Drod's mansion by heart.</p><p class="nl">Uitdagingen voor wie het huis van Dr. Drod uit het hoofd kent.</p></div>
+      <div class="feat"><div class="ico">🖼️</div><h3><span class="pt">Galeria</span><span class="en">Gallery</span><span class="nl">Galerij</span></h3><p class="pt">Capas do Brasil, dos EUA e da Holanda, o CD original brasileiro, a edição da Folha, a história, o elenco e os dubladores, prêmios e curiosidades.</p><p class="en">Brazilian, US and Dutch boxes, the original Brazilian CD, the Folha edition, story, cast and voice actors, awards and trivia.</p><p class="nl">Dozen uit Brazilië, de VS en Nederland, de originele Braziliaanse cd, de Folha-uitgave, het verhaal, de stemmen, prijzen en weetjes.</p></div>
+      <div class="feat"><div class="ico">🎷</div><h3>Jukebox</h3><p class="pt">A trilha sonora de swing de Bill Ungerman, da banda Royal Crown Revue, para ouvir quando quiser.</p><p class="en">Bill Ungerman's swing soundtrack (of the band Royal Crown Revue), to listen to any time.</p><p class="nl">De swingmuziek van Bill Ungerman (van de band Royal Crown Revue), om te luisteren wanneer je wilt.</p></div>
+      <div class="feat"><div class="ico">📼</div><h3><span class="pt">Visual de 1996</span><span class="en">1996 look</span><span class="nl">Look van 1996</span></h3><p class="pt">Troque entre o remaster e a arte original do CD quando quiser, até no meio do jogo.</p><p class="en">Switch between the remaster and the original CD art any time, even mid-game.</p><p class="nl">Wissel wanneer je wilt tussen de remaster en de originele cd-tekeningen, zelfs midden in het spel.</p></div>
+      <div class="feat"><div class="ico">💬</div><h3><span class="pt">Legendas</span><span class="en">Subtitles</span><span class="nl">Ondertitels</span></h3><p class="pt">Legendas opcionais das falas em português, inglês e holandês. Dá até para ouvir num idioma e ler em outro.</p><p class="en">Optional subtitles for the dialogue in Portuguese, English and Dutch. You can even listen in one language and read in another.</p><p class="nl">Ondertitels naar keuze in het Portugees, Engels en Nederlands. Je kunt zelfs in de ene taal luisteren en in een andere lezen.</p><span class="tagnew"><span class="pt">Novo</span><span class="en">New</span><span class="nl">Nieuw</span></span></div>
+      <div class="feat"><div class="ico">🌷</div><h3>Monster Mix</h3><p class="pt">A versão holandesa de 1998, com a dublagem e os textos em holandês. Lá o Wesley se chama Wessel e o Brian se chama Brein.</p><p class="en">The 1998 Dutch version, with its Dutch dub and translated art. There, Wesley is called Wessel and Brian is called Brein.</p><p class="nl">De Nederlandse versie uit 1998, met de Nederlandse stemmen en vertaalde teksten in beeld. Hier heet Wesley Wessel en Brian Brein.</p><span class="tagnew"><span class="pt">Novo</span><span class="en">New</span><span class="nl">Nieuw</span></span></div>
+      <div class="feat"><div class="ico">💾</div><h3><span class="pt">Save portátil</span><span class="en">Portable saves</span><span class="nl">Opslag om mee te nemen</span></h3><p class="pt">Comece no PC e continue no celular: baixe o save num aparelho e carregue no outro.</p><p class="en">Start on PC and carry on on your phone: download your save on one device and load it on another.</p><p class="nl">Begin op de pc en speel verder op je telefoon: download je opslag op het ene apparaat en laad hem op het andere.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="historia" style="background:var(--bg2)">
+  <div class="wrap twocol">
+    <div>
+      <div class="kicker"><span class="pt">A história</span><span class="en">The story</span><span class="nl">Het verhaal</span></div>
+      <h2><span class="pt">Coma tudo. Sério.</span><span class="en">Eat everything. Seriously.</span><span class="nl">Eet alles op. Echt waar.</span></h2>
+      <p class="pt">Wesley se abriga de uma tempestade num casarão sinistro e cai direto no laboratório do malvado Dr. Drod, que o transforma em meio-garoto, meio-criatura. Para fugir, ele conta com Brian, um cérebro falante num pote que já foi entregador de pizza.</p>
+      <p class="pt">O único jeito de vencer os monstros de cada cômodo é comer coisas, de ração de gato a móveis, para ganhar poderes. E os itens ficam guardados... na cueca do Wesley.</p>
+      <p class="en">Wesley takes shelter from a storm in a creepy mansion and drops straight into the lab of the evil Dr. Drod, who turns him into a half-boy, half-creature. To escape, he gets help from Brian, a talking brain in a jar who used to deliver pizza.</p><p class="nl">Wessel schuilt voor een storm in een griezelig huis en valt recht in het lab van de gemene Dr. Drod, die hem verandert in half jongen, half monster. Om te ontsnappen krijgt hij hulp van Brein, een pratend brein in een pot dat vroeger pizza's bezorgde.</p>
+      <p class="en">The only way to beat the monsters guarding each room is to eat things, from cat food to furniture, to gain powers. And the items are kept... in Wesley's underpants.</p><p class="nl">De enige manier om de monsters in elke kamer te verslaan is dingen opeten, van kattenvoer tot meubels, om krachten te krijgen. En de spullen bewaart hij... in zijn onderbroek.</p>
+    </div>
+    <div>
+      <div class="feat" style="margin-bottom:14px"><h3><span class="pt">Quem fez</span><span class="en">Who made it</span><span class="nl">Wie het maakten</span></h3>
+        <p class="pt">Criação e animação de John e Ted Mathot (<i>Ren &amp; Stimpy</i>; Ted foi depois para a Pixar, em <i>Monstros S.A.</i>). Vozes originais de Martin Short e Eugene Levy.</p>
+        <p class="en">Created and animated by John and Ted Mathot (<i>Ren &amp; Stimpy</i>; Ted later went to Pixar on <i>Monsters, Inc.</i>). Original voices by Martin Short and Eugene Levy.</p><p class="nl">Bedacht en getekend door John en Ted Mathot (<i>Ren &amp; Stimpy</i>; Ted ging later naar Pixar voor <i>Monsters en co.</i>). Originele stemmen van Martin Short en Eugene Levy.</p></div>
+      <div class="feat"><h3>🏆 <span class="pt">Premiado</span><span class="en">Award winner</span><span class="nl">Prijswinnaar</span></h3>
+        <p class="pt">World Animation Celebration 1997: Melhor Direção de Animação em CD-ROM.</p>
+        <p class="en">World Animation Celebration 1997: Best Direction of Animation for CD-ROM.</p><p class="nl">World Animation Celebration 1997: beste animatieregie voor cd-rom.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ranking">
+  <div class="wrap rankbox">
+    <div>
+      <div class="kicker">Rankings</div>
+      <h2><span class="pt">Quem é o mais rápido?</span><span class="en">Who's the fastest?</span><span class="nl">Wie is het snelst?</span></h2>
+      <p class="lead"><span class="pt">No <b>Time Trial</b>, zere o jogo contra o relógio. Depois de zerar, encare a <b>Caça ao Cérebro</b> e ache os 10 potes no menor tempo. Os melhores aparecem aqui, ao vivo, num ranking só para todos os idiomas.</span><span class="en">In <b>Time Trial</b>, beat the game against the clock. Once you've beaten it, take on the <b>Brain Hunt</b> and find all 10 jars as fast as you can. The best runs show up here, live, on one board for every language.</span><span class="nl">Speel in <b>Time Trial</b> het spel uit tegen de klok. Als je het uitgespeeld hebt, waag je dan aan de <b>Breinjacht</b> en vind zo snel mogelijk alle 10 potten. De beste runs staan hier, live, op één lijst voor alle talen.</span></p>
+      <a class="btn play" href="jogar" style="font-size:22px"><span class="pt">Tentar agora</span><span class="en">Try it now</span><span class="nl">Probeer het nu</span></a>
+    </div>
+    <div class="rank">
+      <div class="modes" id="rankModes"><button data-m="ranking" class="on">⏱️ Time Trial</button><button data-m="ranking_cerebro">🫙 <span class="pt">Caça ao Cérebro</span><span class="en">Brain Hunt</span><span class="nl">Breinjacht</span></button></div>
+      <ol id="rankList"><li><span class="pt">Carregando…</span><span class="en">Loading…</span><span class="nl">Laden…</span></li></ol>
+    </div>
+  </div>
+</section>
+
+<section id="instalar" class="install">
+  <div class="wrap">
+    <div class="kicker"><span class="pt">Instalar</span><span class="en">Install</span><span class="nl">Installeren</span></div>
+    <h2><span class="pt">Jogue onde quiser</span><span class="en">Play anywhere</span><span class="nl">Speel waar je wilt</span></h2>
+    <p class="lead"><span class="pt">Não precisa instalar nada para jogar: é só tocar em <b>Jogar agora</b>. Mas, se quiser um ícone na tela do celular, abrindo em tela cheia como um app, siga o passo a passo do seu aparelho.</span><span class="en">You don't need to install anything to play: just tap <b>Play now</b>. But if you want an icon on your phone that opens full screen like an app, follow the steps for your device.</span><span class="nl">Je hoeft niets te installeren om te spelen: tik gewoon op <b>Nu spelen</b>. Wil je een icoon op je telefoon dat schermvullend opent zoals een app, volg dan de stappen voor jouw apparaat.</span></p>
+    <div class="os">
+      <div class="oscard" id="os-android">
+        <span class="you"><span class="pt">Seu aparelho</span><span class="en">Your device</span><span class="nl">Jouw apparaat</span></span>
+        <h3>Android</h3>
+        <div class="sub"><span class="pt">Celular ou tablet</span><span class="en">Phone or tablet</span><span class="nl">Telefoon of tablet</span></div>
+        <a class="btn apk" href="download/criatura-crunch.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg><span class="pt">Baixar APK</span><span class="en">Download APK</span><span class="nl">APK downloaden</span></a>
+        <ol class="pt"><li>Toque em <b>Baixar APK</b>.</li><li>Abra o arquivo baixado. Se o Android pedir, permita <b>instalar apps desta fonte</b>.</li><li>Toque em <b>Instalar</b>. O ícone do Criatura Crunch aparece na tela inicial.</li></ol>
+        <ol class="en"><li>Tap <b>Download APK</b>.</li><li>Open the downloaded file. If Android asks, allow <b>install apps from this source</b>.</li><li>Tap <b>Install</b>. The Creature Crunch icon shows up on your home screen.</li></ol>
+        <div class="or"><span class="pt">Ou, sem baixar arquivo:</span><span class="en">Or, without a file:</span><span class="nl">Of, zonder bestand:</span></div>
+        <ol class="pt"><li>Abra este site no <b>Chrome</b>.</li><li>Toque no menu <kbd>⋮</kbd> e em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</li></ol>
+        <ol class="en"><li>Open this site in <b>Chrome</b>.</li><li>Tap the <kbd>⋮</kbd> menu, then <b>Install app</b> (or <b>Add to Home screen</b>).</li></ol>
+        <button class="btn alt" id="pwaBtn" hidden><span class="pt">Instalar agora</span><span class="en">Install now</span><span class="nl">Nu installeren</span></button>
+        <div class="note"><span class="pt">O APK é o mesmo jogo do site, só que com ícone próprio. Ele usa o Chrome do celular por baixo, por isso precisa do Chrome atualizado.</span><span class="en">The APK is the same game as the site, with its own icon. It runs on your phone's Chrome, so keep Chrome up to date.</span><span class="nl">De APK is hetzelfde spel als de site, met een eigen icoon. Hij draait op de Chrome van je telefoon, dus houd Chrome bijgewerkt.</span></div>
+      </div>
+      <div class="oscard" id="os-ios">
+        <span class="you"><span class="pt">Seu aparelho</span><span class="en">Your device</span><span class="nl">Jouw apparaat</span></span>
+        <h3><span class="pt">iPhone e iPad</span><span class="en">iPhone and iPad</span><span class="nl">iPhone en iPad</span></h3>
+        <div class="sub"><span class="pt">Pelo Safari</span><span class="en">With Safari</span><span class="nl">Met Safari</span></div>
+        <ol class="pt"><li>Abra este site no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> <kbd>⬆︎</kbd> na barra de baixo.</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>. Pronto: o jogo abre em tela cheia pelo ícone.</li></ol>
+        <ol class="en"><li>Open this site in <b>Safari</b>.</li><li>Tap <b>Share</b> <kbd>⬆︎</kbd> in the bottom bar.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Done: the icon opens the game full screen.</li></ol>
+        <div class="note"><span class="pt">Por que não tem arquivo para iPhone? A Apple só deixa instalar apps pela App Store. O atalho na Tela de Início é o jeito oficial de ter o jogo como app, e funciona igualzinho.</span><span class="en">Why no file for iPhone? Apple only allows apps from the App Store. The Home Screen shortcut is the official way to have the game as an app, and it works just the same.</span><span class="nl">Waarom geen bestand voor iPhone? Apple staat alleen apps uit de App Store toe. De snelkoppeling op het beginscherm is de officiële manier om het spel als app te hebben, en die werkt precies hetzelfde.</span></div>
+      </div>
+      <div class="oscard" id="os-pc">
+        <span class="you"><span class="pt">Seu aparelho</span><span class="en">Your device</span><span class="nl">Jouw apparaat</span></span>
+        <h3><span class="pt">PC e Mac</span><span class="en">PC and Mac</span><span class="nl">Pc en Mac</span></h3>
+        <div class="sub">Chrome, Edge, Firefox, Safari</div>
+        <ol class="pt"><li>Clique em <b>Jogar agora</b>. É só isso.</li><li>Use o botão de tela cheia no menu do jogo para jogar sem distrações.</li><li>Quer um atalho? No Chrome ou Edge, clique no ícone de <b>Instalar</b> na barra de endereço.</li></ol>
+        <ol class="en"><li>Click <b>Play now</b>. That's it.</li><li>Use the full screen button in the game menu for no distractions.</li><li>Want a shortcut? In Chrome or Edge, click the <b>Install</b> icon in the address bar.</li></ol>
+        <a class="btn play" href="jogar" style="font-size:20px"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg><span class="pt">Jogar agora</span><span class="en">Play now</span><span class="nl">Nu spelen</span></a>
+        <div class="note"><span class="pt">Dica: o jogo foi feito para tela deitada. No celular, vire o aparelho.</span><span class="en">Tip: the game is made for landscape. On a phone, turn it sideways.</span><span class="nl">Tip: het spel is gemaakt voor liggend scherm. Draai je telefoon een kwartslag.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="perguntas">
+  <div class="wrap">
+    <div class="kicker"><span class="pt">Perguntas</span><span class="en">FAQ</span><span class="nl">FAQ</span></div>
+    <h2><span class="pt">Dúvidas comuns</span><span class="en">Common questions</span><span class="nl">Veelgestelde vragen</span></h2>
+    <details><summary><span class="pt">É de graça mesmo?</span><span class="en">Is it really free?</span><span class="nl">Is het echt gratis?</span></summary><p class="pt">Sim. É um projeto de fã, sem fins lucrativos, sem anúncios e sem cadastro.</p><p class="en">Yes. It's a non-profit fan project, with no ads and no sign-up.</p><p class="nl">Ja. Het is een fanproject zonder winstoogmerk, zonder reclame en zonder account.</p></details>
+    <details><summary><span class="pt">Precisa de internet?</span><span class="en">Do I need internet?</span><span class="nl">Heb ik internet nodig?</span></summary><p class="pt">Na primeira vez, sim: cada cenário é baixado quando você entra nele. Depois, o que já foi baixado fica guardado no aparelho e carrega bem mais rápido.</p><p class="en">The first time, yes: each scene downloads when you enter it. After that, it stays stored on your device and loads much faster.</p><p class="nl">De eerste keer wel: elke scène wordt gedownload als je hem binnengaat. Daarna blijft hij op je apparaat staan en laadt hij veel sneller.</p></details>
+    <details><summary><span class="pt">Meu progresso fica salvo?</span><span class="en">Is my progress saved?</span><span class="nl">Wordt mijn voortgang bewaard?</span></summary><p class="pt">Sim, sozinho, no próprio navegador. No menu do jogo dá para baixar o save e carregar em outro aparelho.</p><p class="en">Yes, automatically, in your browser. From the game menu you can download your save and load it on another device.</p><p class="nl">Ja, automatisch, in je browser. Vanuit het spelmenu kun je je opslag downloaden en op een ander apparaat laden.</p></details>
+    <details><summary><span class="pt">Português, inglês ou holandês?</span><span class="en">Portuguese, English or Dutch?</span><span class="nl">Portugees, Engels of Nederlands?</span></summary><p class="pt">Os três. Ao abrir o jogo você escolhe: a dublagem brasileira, as vozes originais de Martin Short e Eugene Levy ou a dublagem holandesa do Monster Mix. As legendas são opcionais e podem estar em outro idioma.</p><p class="en">All three. When the game opens you pick: the Brazilian dub, the original voices of Martin Short and Eugene Levy, or the Dutch dub of Monster Mix. Subtitles are optional and can be in another language.</p><p class="nl">Alle drie. Als het spel opent kies je: de Braziliaanse stemmen, de originele stemmen van Martin Short en Eugene Levy, of de Nederlandse stemmen van Monster Mix. Ondertitels zijn optioneel en mogen in een andere taal.</p></details>
+    <details><summary><span class="pt">Mudou alguma coisa na história?</span><span class="en">Did anything change in the story?</span><span class="nl">Is er iets aan het verhaal veranderd?</span></summary><p class="pt">Não. Falas, enigmas e cenas são as do jogo original. Mudaram só a qualidade da imagem, os controles por toque, as correções de bugs e os extras.</p><p class="en">No. Lines, puzzles and scenes are the original's. Only the image quality, touch controls, bug fixes and extras are new.</p><p class="nl">Nee. Teksten, puzzels en scènes zijn die van het origineel. Alleen de beeldkwaliteit, de aanraakbesturing, de bugfixes en de extra's zijn nieuw.</p></details>
+  </div>
+</section>
+
+<section class="final" style="background:var(--bg2)">
+  <div class="wrap">
+    <h2><span class="pt">Pronto para virar criatura?</span><span class="en">Ready to become a creature?</span><span class="nl">Klaar om een monster te worden?</span></h2>
+    <p class="lead" style="margin:0 auto 26px"><span class="pt">Leva menos de um minuto para começar.</span><span class="en">It takes less than a minute to start.</span><span class="nl">Binnen een minuut ben je begonnen.</span></p>
+    <div class="cta"><a class="btn play" href="jogar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg><span class="pt">Jogar agora</span><span class="en">Play now</span><span class="nl">Nu spelen</span></a></div>
+  </div>
+</section>
+
+<section id="agradecimentos">
+  <div class="wrap">
+    <div class="kicker"><span class="pt">Créditos</span><span class="en">Credits</span><span class="nl">Credits</span></div>
+    <h2><span class="pt">Agradecimentos</span><span class="en">Special thanks</span><span class="nl">Dankwoord</span></h2>
+    <div class="grid">
+      <div class="feat"><h3>Nightsy</h3><p class="pt">Fez o port que deixou o jogo funcionando direito nas versões atuais do Windows (disponível no archive.org), criou o manual em português e traduziu para o português imagens da versão brasileira que tinham ficado em inglês.</p><p class="en">Made the port that runs the game properly on current versions of Windows (available on archive.org), wrote the Portuguese manual and translated into Portuguese the images of the Brazilian version that had been left in English.</p><p class="nl">Maakte de port waarmee het spel goed werkt op de huidige versies van Windows (te vinden op archive.org), schreef de Portugese handleiding en vertaalde de afbeeldingen van de Braziliaanse versie die nog in het Engels stonden naar het Portugees.</p></div>
+      <div class="feat"><h3><span class="pt">Quem criou</span><span class="en">The creators</span><span class="nl">De makers</span></h3><p class="pt"><b>Class6 Interactive</b> (Michael Nock), <b>Allied Superproductions</b> (John e Ted Mathot) e a editora americana <b>TechToons Ltd.</b> Vozes originais de Martin Short e Eugene Levy.</p><p class="en"><b>Class6 Interactive</b> (Michael Nock), <b>Allied Superproductions</b> (John and Ted Mathot) and US publisher <b>TechToons Ltd.</b> Original voices by Martin Short and Eugene Levy.</p><p class="nl"><b>Class6 Interactive</b> (Michael Nock), <b>Allied Superproductions</b> (John en Ted Mathot) en de Amerikaanse uitgever <b>TechToons Ltd.</b> Originele stemmen van Martin Short en Eugene Levy.</p></div>
+      <div class="feat"><h3><span class="pt">Versão brasileira</span><span class="en">Brazilian version</span><span class="nl">Braziliaanse versie</span></h3><p class="pt">Editora <b>MPO Vídeo</b>. Dublagem de Marcelo Campos (Wesley), Walter Breda (Brian), Hélio Vaccari (Dr. Drod), Flávio Dias, Fátima Noya e Carlos "Carlinhos" Silveira.</p><p class="en">Published by <b>MPO Vídeo</b>. Dubbed by Marcelo Campos (Wesley), Walter Breda (Brian), Hélio Vaccari (Dr. Drod), Flávio Dias, Fátima Noya and Carlos "Carlinhos" Silveira.</p><p class="nl">Uitgegeven door <b>MPO Vídeo</b>. Stemmen van Marcelo Campos (Wesley), Walter Breda (Brian), Hélio Vaccari (Dr. Drod), Flávio Dias, Fátima Noya en Carlos "Carlinhos" Silveira.</p></div>
+      <div class="feat"><h3><span class="pt">Versão holandesa</span><span class="en">Dutch version</span><span class="nl">Nederlandse versie</span></h3><p class="pt">Editora <b>Sugah</b> (1998), adaptação da <b>The XIIIth production</b>. Vozes de Boet Schouwink e Erik Kriek, com Julie de Bloeme e Tico Andréa.</p><p class="en">Published by <b>Sugah</b> (1998), adapted by <b>The XIIIth production</b>. Voices by Boet Schouwink and Erik Kriek, with Julie de Bloeme and Tico Andréa.</p><p class="nl">Uitgegeven door <b>Sugah</b> (1998), Nederlandse bewerking door <b>The XIIIth production</b>. Stemmen van Boet Schouwink en Erik Kriek, met Julie de Bloeme en Tico Andréa.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="by">Preserved and Edited by Pedro Lisboa</div>
+    <div class="soc"><a href="https://instagram.com/phplisboa" target="_blank" rel="noopener">Instagram @phplisboa</a><a href="https://x.com/phlisboa" target="_blank" rel="noopener">X @phlisboa</a></div>
+    <p class="legal">Creature Crunch © 1996 Class6 Interactive / TechToons. Criatura Crunch – O Monstro: MPO Vídeo. Monster Mix © 1998 Sugah. All trademarks, characters and content belong to their respective owners. This is a non-commercial fan preservation project, not affiliated with or endorsed by the rights holders. No money is made from it.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+  // idioma (o mesmo que o jogo usa)
+  const NAV = (navigator.language || 'pt').toLowerCase();
+  let lang = store.get('crunch.lang') || (NAV.startsWith('pt') ? 'pt' : NAV.startsWith('nl') ? 'nl' : 'en');
+  if (!['pt', 'en', 'nl'].includes(lang)) lang = 'en';
+  function setLang(l, save) {
+    lang = l; document.documentElement.lang = l === 'pt' ? 'pt-BR' : l;
+    $$('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+    document.title = l === 'pt' ? 'Criatura Crunch – O Monstro (1996) | Preservado e remasterizado' : l === 'nl' ? 'Monster Mix / Creature Crunch (1996) | Bewaard en geremasterd' : 'Creature Crunch (1996) | Preserved and remastered';
+    if (save) store.set('crunch.lang', l);
+  }
+  $$('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l, true));
+
+  // antes e depois
+  const cmp = $('#cmp'), range = cmp.querySelector('input');
+  range.oninput = () => cmp.style.setProperty('--x', range.value + '%');
+  $$('#rooms button').forEach(b => b.onclick = () => {
+    $$('#rooms button').forEach(x => x.classList.toggle('on', x === b));
+    cmp.querySelector('.after').src = 'apresentacao/' + b.dataset.r + '-2026.webp';
+    cmp.querySelector('.before').src = 'apresentacao/' + b.dataset.r + '-1996.webp';
+  });
+  ['laboratorio', 'sala-de-jogos', 'cozinha'].forEach(r => setTimeout(() => { new Image().src = 'apresentacao/' + r + '-2026.webp'; new Image().src = 'apresentacao/' + r + '-1996.webp'; }, 2500));
+
+  // destaca o aparelho de quem está vendo
+  const ua = navigator.userAgent;
+  const os = /android/i.test(ua) ? 'android' : (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios' : 'pc';
+  $('#os-' + os).classList.add('me');
+  if (os !== 'pc') { const c = $('#os-' + os); c.parentNode.prepend(c); }
+
+  // botão de instalar (Chrome/Edge no Android e no PC)
+  let deferred = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#pwaBtn').hidden = false; });
+  $('#pwaBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('#pwaBtn').hidden = true; };
+
+  // ranking ao vivo (top 5)
+  const RANK_URL = 'https://vxzdsbzntultmefgwtov.supabase.co/rest/v1/';
+  const RANK_KEY = 'sb_publishable_BP09_OLwN8-ef6JBREcLcg_zbvUkZiy';
+  const FLAG = {
+    pt: '<svg viewBox="0 0 20 14"><rect width="20" height="14" fill="#229e45"/><path d="M10 1.6 18.2 7 10 12.4 1.8 7z" fill="#f8e509"/><circle cx="10" cy="7" r="3.1" fill="#2b49a3"/></svg>',
+    en: '<svg viewBox="0 0 20 14"><rect width="20" height="14" fill="#fff"/><g fill="#b22234"><rect width="20" height="1.08"/><rect y="2.15" width="20" height="1.08"/><rect y="4.3" width="20" height="1.08"/><rect y="6.46" width="20" height="1.08"/><rect y="8.62" width="20" height="1.08"/><rect y="10.77" width="20" height="1.08"/><rect y="12.92" width="20" height="1.08"/></g><rect width="9" height="7.54" fill="#3c3b6e"/></svg>',
+    nl: '<svg viewBox="0 0 20 14"><rect width="20" height="14" fill="#fff"/><rect width="20" height="4.67" fill="#ae1c28"/><rect y="9.33" width="20" height="4.67" fill="#21468b"/></svg>' };
+  let rankLang = lang, rankMode = 'ranking', req = 0;
+  const fmt = ms => { const d = Math.floor(ms / 100) % 10, s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = n => String(n).padStart(2, '0'); return (h ? h + ':' + p(m) : m) + ':' + p(s % 60) + '.' + d; };
+  const msg = (pt, en, nl) => '<li><span class="pt">' + pt + '</span><span class="en">' + en + '</span><span class="nl">' + nl + '</span></li>';
+  let rankSig = '';
+  async function loadRank(k, silent) {
+    rankLang = k; const my = ++req, list = $('#rankList');
+    $$('#rankModes button').forEach(b => b.classList.toggle('on', b.dataset.m === rankMode));
+    try {
+      const r = await fetch(RANK_URL + rankMode + '?select=nome,tempo_ms,lingua&order=tempo_ms.asc,id.asc&limit=5', { headers: { apikey: RANK_KEY }, cache: 'no-store' });
+      if (!r.ok) throw 0;
+      const rows = await r.json(); if (my !== req) return;
+      const sig = rankMode + JSON.stringify(rows); if (silent && sig === rankSig) return; rankSig = sig;
+      if (!rows.length) { list.innerHTML = msg('Ninguém ainda. Seja o primeiro!', 'Nobody yet. Be the first!', 'Nog niemand. Wees de eerste!'); return; }
+      list.innerHTML = '';
+      rows.forEach((x, i) => {
+        const li = document.createElement('li');
+        [['p', (i + 1) + '.'], ['f', ''], ['n', x.nome], ['t', fmt(x.tempo_ms)]].forEach(([c, t]) => { const s = document.createElement('span'); s.className = c; if (c === 'f') { s.className = 'flag'; s.title = x.lingua; s.innerHTML = FLAG[x.lingua] || ''; } else s.textContent = t; li.appendChild(s); });
+        list.appendChild(li);
+      });
+    } catch (e) { if (my === req && !silent) { rankSig = ''; list.innerHTML = msg('Ranking indisponível agora.', 'Leaderboard unavailable right now.', 'Ranglijst nu niet beschikbaar.'); } }
+  }
+  $$('#rankModes button').forEach(b => b.onclick = () => { rankMode = b.dataset.m; loadRank(rankLang); });
+  // ranking ao vivo: atualiza quando a seção aparece na tela e quando a pessoa volta para a aba (sem piscar: só troca a lista se mudou)
+  let rankVisible = false;
+  try { new IntersectionObserver(es => { rankVisible = es[0].isIntersecting; if (rankVisible) loadRank(rankLang, true); }).observe($('#ranking')); } catch (e) { rankVisible = true; }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && rankVisible) loadRank(rankLang, true); });
+  setLang(lang, false);
+  loadRank(lang);
+})();
+</script>
+</body>
+</html>

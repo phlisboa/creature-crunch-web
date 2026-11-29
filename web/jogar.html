@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crunch">
+<link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Criatura Crunch</title>
+<style>
+  :root { --fg: #f4ecd8; --accent: #e8b53a; --panel: rgba(18, 12, 6, .92); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--fg); overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  #stage > canvas { grid-area: 1 / 1; }
+  #fx { display: none; background: #000; }
+  body.remaster #fx { display: block; }
+  body.remaster #game { opacity: 0; }
+  body.remaster-css #game { filter: saturate(1.35) contrast(1.08); }
+  #game { width: 640px; height: 480px; image-rendering: auto; background: #000; display: block; }
+  #menuBtn { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left));
+    width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff;
+    font-size: 22px; line-height: 44px; opacity: .55; z-index: 5; display: none; cursor: pointer; }
+  #menuBtn:hover, #invBtn:hover { opacity: 1; }
+  #invBtn { position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + 54px); left: max(8px, env(safe-area-inset-left));
+    width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff;
+    font-size: 21px; line-height: 44px; opacity: .55; z-index: 5; display: none; cursor: pointer; }
+  .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.6); z-index: 10; padding: 16px; }
+  .overlay.show { display: flex; }
+  #title, #langScreen { background: #000 url(ui/menu-bg.webp) center / cover no-repeat; flex-direction: column; gap: 10px; }
+  #title::before, #langScreen::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.05) 0%, rgba(0,0,0,.55) 75%, rgba(0,0,0,.8) 100%); }
+  #title > *, #langScreen > * { position: relative; }
+  .logo { width: min(440px, 80vw); max-height: 34vh; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0,0,0,.7)); }
+  .panel button.big { font-size: 20px; padding: 15px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .panel button.big span { font-size: 26px; line-height: 1; }
+  #langScreen .panel, #title .panel { background: rgba(18, 12, 6, .82); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); max-width: 380px; }
+  .lang { display: flex; gap: 8px; margin-bottom: 4px; }
+  .lang button { margin: 0 !important; padding: 8px !important; font-size: 14px !important; background: #3a2c17 !important; color: var(--fg) !important; font-weight: 500 !important; }
+  .lang button.on { background: var(--accent) !important; color: #241703 !important; font-weight: 700 !important; }
+  @media (max-height: 460px) { #title, #langScreen { flex-direction: row; gap: 18px; } .logo { width: 38vw; max-height: 70vh; } }
+  .panel { background: var(--panel); border: 2px solid var(--accent); border-radius: 14px; padding: 22px;
+    max-width: 420px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+  .panel h1 { margin: 0 0 4px; font-size: 30px; color: var(--accent); letter-spacing: .5px; }
+  .panel h2 { margin: 0 0 18px; font-size: 15px; font-weight: 500; opacity: .8; }
+  .panel p { margin: 0 0 18px; font-size: 16px; line-height: 1.4; white-space: pre-wrap; }
+  .panel button { display: block; width: 100%; margin: 10px 0 0; padding: 13px; font-size: 17px; border-radius: 10px;
+    border: 0; background: var(--accent); color: #241703; font-weight: 700; cursor: pointer; }
+  .panel button.sec { background: #3a2c17; color: var(--fg); font-weight: 500; }
+  .panel button:disabled { opacity: .4; }
+  .panel button.small { font-size: 14px; padding: 9px; }
+  .panel { max-height: calc(100vh - 16px); overflow-y: auto; }
+  @media (max-height: 460px) {
+    .overlay { padding: 8px; }
+    .panel { padding: 12px 16px; }
+    .panel h1 { font-size: 22px !important; margin-bottom: 6px !important; }
+    .panel h2 { margin-bottom: 8px; }
+    .panel button { padding: 9px; font-size: 15px; margin-top: 7px; }
+    .hint { margin-top: 8px; font-size: 12px; }
+  }
+  .hint { font-size: 13px; opacity: .7; margin-top: 16px; line-height: 1.45; }
+  .row { display: flex; gap: 10px; } .row button { flex: 1; }
+  #loading { position: fixed; right: 12px; bottom: 10px; font-size: 13px; opacity: 0; transition: opacity .3s; z-index: 4; }
+  #loading.on { opacity: .8; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--panel);
+    border: 1px solid var(--accent); border-radius: 10px; padding: 10px 16px; font-size: 15px; display: none; z-index: 20; }
+  #rotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center;
+    background: #000; z-index: 30; padding: 30px; font-size: 18px; line-height: 1.5; }
+  @media (orientation: portrait) and (max-width: 700px) { body.playing #rotate.allow { display: flex; } }
+  .credit { position: absolute !important; left: 0; right: 0; bottom: max(8px, env(safe-area-inset-bottom)); text-align: center;
+    font-size: 12px; opacity: .75; text-shadow: 0 1px 3px #000; padding: 0 12px; }
+  .credit a { color: var(--accent); text-decoration: none; }
+  @media (max-height: 460px) { .credit { font-size: 10px; bottom: 3px; } }
+  /* Time Trial */
+  #ttClock { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 6;
+    font: 600 18px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums;
+    padding: 6px 12px; border-radius: 8px; background: rgba(0,0,0,.5); color: #fff; opacity: .8; display: none; pointer-events: none; }
+  #ttClock.done { color: var(--accent); opacity: 1; animation: ttPulse 1s ease-in-out 3; }
+  @keyframes ttPulse { 50% { transform: translateX(-50%) scale(1.25); } }
+  .ttTime { font: 700 40px/1.1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; color: var(--accent); margin: 4px 0 14px; }
+  .panel input[type=text] { width: 100%; padding: 12px; font-size: 18px; border-radius: 10px; border: 2px solid #5a4423;
+    background: #120c06; color: var(--fg); text-align: center; -webkit-user-select: text; user-select: text; }
+  .panel input[type=text]:focus { outline: none; border-color: var(--accent); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; } .tabs button { margin: 0 !important; }
+  .rankList { list-style: none; margin: 0; padding: 0; text-align: left; font-size: 15px; min-height: 60px; }
+  .rankList li { display: flex; gap: 10px; padding: 7px 4px; border-bottom: 1px solid rgba(232,181,58,.18); }
+  .rankList li.me { background: rgba(232,181,58,.18); border-radius: 6px; }
+  .rankList .pos { width: 2.2em; text-align: right; opacity: .7; } .rankList .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rankList .tm { font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .rankMsg { text-align: center; opacity: .7; padding: 14px 0; }
+  .rankList .flag { display: inline-flex; align-items: center; } .rankList .flag svg { border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+  #rank .tabs, #huntRank .tabs { display: none; }
+  /* aviso depois dos créditos */
+  /* tela final: aviso, agradecimentos e créditos (cabe em qualquer tela) */
+  #endNote { background: #000 url(ui/menu-bg.webp) center / cover no-repeat; z-index: 60; opacity: 0; transition: opacity 1.4s; padding: 0; overflow: hidden; }
+  #endNote::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,.55), rgba(0,0,0,.88)); }
+  #endNote.vis { opacity: 1; }
+  #endNote .en2 { position: relative; box-sizing: border-box; width: min(980px, 100vw); max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    color: #f3ecdc; text-align: center; font-size: clamp(12px, min(2.3vh, 3.4vw), 16px); line-height: 1.4; }
+  #endNote h3 { margin: 0; font-family: "Luckiest Guy", "Arial Black", Impact, sans-serif; font-weight: 400; color: #f2c03d; letter-spacing: 1px;
+    font-size: clamp(20px, min(5.4vh, 7vw), 40px); line-height: 1.05; text-shadow: 3px 3px 0 #000; }
+  #endNote .legal { margin: .5em auto 0; max-width: 46em; opacity: .75; font-size: .86em; }
+  #endNote .enGrid { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(8px, 2vh, 18px); margin-top: clamp(8px, 2.2vh, 20px); text-align: left; }
+  #endNote .box { background: rgba(18, 12, 6, .86); border: 2px solid rgba(242, 192, 61, .45); border-radius: 14px; padding: clamp(8px, 2vh, 16px) clamp(10px, 2vw, 18px); }
+  #endNote h4 { margin: 0 0 .45em; font-size: .8em; letter-spacing: 2px; text-transform: uppercase; color: #ff7a3d; font-weight: 800; }
+  #endNote ul { list-style: none; margin: 0; padding: 0; }
+  #endNote li { padding: .28em 0; border-bottom: 1px dashed rgba(242, 192, 61, .22); }
+  #endNote li:last-child { border-bottom: 0; }
+  #endNote li b { color: #f2c03d; }
+  #endNote li span { opacity: .8; }
+  #endNote .by { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #endNote .dev { font-size: .78em; letter-spacing: 3px; text-transform: uppercase; opacity: .75; }
+  #endNote .name { font-family: "Luckiest Guy", "Arial Black", Impact, sans-serif; color: #fff; font-size: clamp(22px, min(5vh, 6.5vw), 36px); letter-spacing: 1px; margin: .15em 0 .3em; text-shadow: 3px 3px 0 #000; }
+  #endNote .soc { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  #endNote .soc a { color: #f3ecdc; text-decoration: none; border: 1px solid rgba(242, 192, 61, .45); border-radius: 999px; padding: .25em .8em; font-size: .9em; }
+  #endNote .soc a:hover { background: rgba(242, 192, 61, .15); }
+  #endNote #enUnlock { margin: .7em 0 0; color: #f2c03d; font-weight: 700; }
+  #endNote button { margin: clamp(8px, 2vh, 16px) 0 0; padding: .6em 2.2em; font-size: 1.05em; border-radius: 10px; border: 0; background: #f2c03d; color: #241703; font-weight: 800; cursor: pointer; }
+  @media (max-width: 640px) and (orientation: portrait) { #endNote .enGrid { grid-template-columns: 1fr; } #endNote .en2 { font-size: clamp(12px, 3.6vw, 15px); } }
+  #rank.menuBg { background: #000 url(ui/menu-bg.webp) center / cover no-repeat; }
+  #rank.menuBg .panel { background: rgba(18, 12, 6, .9); }
+  @media (max-height: 460px) { .ttTime { font-size: 30px; margin: 0 0 8px; } }
+  /* Menu inicial cabe em qualquer tela (escala 125%/150%, janelas baixas, celular): tamanhos pela altura */
+  #title { justify-content: center; gap: clamp(4px, 1.2vh, 10px); padding: 10px 16px 30px; }
+  #title .logo { width: auto; height: auto; max-width: min(440px, 80vw); max-height: clamp(80px, 26vh, 284px); }
+  #title .panel { max-height: none; overflow: visible; padding: clamp(10px, 2.2vh, 22px) clamp(14px, 2.2vh, 22px); }
+  #title .panel button { margin-top: clamp(5px, 1.1vh, 10px); padding: clamp(7px, 1.5vh, 13px); font-size: clamp(14px, 2vh, 17px); }
+  #title .panel button.small { padding: clamp(5px, 1vh, 9px); font-size: clamp(12px, 1.7vh, 14px); }
+  #title .panel > button:first-child { margin-top: 0; }
+  #title .hint { margin-top: clamp(6px, 1.4vh, 16px); font-size: clamp(11px, 1.6vh, 13px); }
+  @media (max-height: 760px) { #title .hint { display: none; } }
+  /* tela deitada e baixa: logo à esquerda, botões à direita */
+  @media (max-height: 640px) and (min-aspect-ratio: 5/4) {
+    #title { flex-direction: row; gap: clamp(16px, 4vw, 48px); padding: 8px 16px 26px; }
+    #title .logo { max-width: 40vw; max-height: 70vh; }
+    #title .panel { max-height: calc(100vh - 36px); overflow-y: auto; max-width: 360px; }
+  }
+  @media (max-height: 460px) { #title .credit { font-size: 10px; bottom: 3px; } #title { padding-bottom: 16px; } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap">
+</head>
+<body>
+<div id="stage"><canvas id="fx"></canvas><canvas id="game" width="1280" height="960"></canvas></div>
+<button id="menuBtn" aria-label="Menu">☰</button>
+<button id="invBtn" aria-label="Inventário" title="Inventário">🎒</button>
+<div id="loading">Carregando…</div>
+<div id="toast"></div>
+<div id="rotate" class="allow"><div>📱↻<br>Gire o celular para a horizontal<br><small style="opacity:.7">ou toque aqui para jogar assim mesmo</small></div></div>
+
+<div id="langScreen" class="overlay show">
+  <img class="logo" src="ui/logo-pt.webp" alt="Criatura Crunch">
+  <div class="panel">
+    <h2 style="margin-bottom:12px">Escolha o idioma · Choose your language · Kies je taal</h2>
+    <button id="pickPt" class="big"><span>🇧🇷</span> Português</button>
+    <button id="pickEn" class="big"><span>🇺🇸</span> English</button>
+    <button id="pickNl" class="big"><span>🇳🇱</span> Nederlands</button>
+  </div>
+</div>
+
+<div id="title" class="overlay">
+  <img id="logo" class="logo" src="ui/logo-pt.webp" alt="Criatura Crunch - O Monstro">
+  <div class="panel">
+  <button id="btnNew">Novo jogo</button>
+  <button id="btnCont" class="sec">Continuar jogo salvo</button>
+  <div class="row"><button id="btnTT" class="sec">⏱ Time Trial</button><button id="btnRank" class="sec">🏆 Ranking</button></div>
+  <div class="row"><button id="btnGal" class="sec">🖼 Galeria</button><button id="btnAch" class="sec">🏅 Conquistas</button></div>
+  <div class="row"><button id="btnHunt" class="sec">🫙 Caça ao Cérebro</button><button id="btnJuke" class="sec">🎵 Jukebox</button></div>
+  <div class="row"><button id="btnExp" class="sec small">Baixar save</button><button id="btnImp" class="sec small">Carregar save</button></div>
+  <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+  <button id="btnLang" class="sec small">Idioma: Português</button>
+  <button id="btnVis" class="sec small">Visual: Remaster</button>
+  <div class="hint" id="hint"></div>
+  </div>
+  <div class="credit" id="credit">Preserved and Edited by Pedro Lisboa · <a href="https://x.com/phlisboa" target="_blank" rel="noopener">Twitter @phlisboa</a> · <a href="https://instagram.com/phplisboa" target="_blank" rel="noopener">Instagram @phplisboa</a> · <a href="/" id="creditSite">← Voltar ao site</a><script>try { if (localStorage.getItem('crunch.lang') === 'en') document.getElementById('creditSite').textContent = '← Back to the site'; } catch (e) { }</script>
+</div></div>
+
+<div id="menu" class="overlay"><div class="panel">
+  <h1 id="mHead" style="font-size:24px;margin-bottom:14px">Pausa</h1>
+  <button id="mResume">Voltar ao jogo</button>
+  <button id="mSave" class="sec">Salvar jogo</button>
+  <button id="mEsc" class="sec">Pular cena / Sair (Esc)</button>
+  <button id="mGfx" class="sec">Personagens: HD</button>
+  <button id="mFull" class="sec">Tela cheia</button>
+  <button id="mTitle" class="sec">Menu principal</button>
+</div></div>
+
+<div id="msg" class="overlay"><div class="panel">
+  <p id="msgText"></p>
+  <div class="row" id="msgYesNo"><button id="msgYes">Sim</button><button id="msgNo" class="sec">Não</button></div>
+  <button id="msgOk">OK</button>
+</div></div>
+
+<div id="ttClock">0:00.0</div>
+<div id="ttEnd" class="overlay"><div class="panel">
+  <h1 id="ttEndHead">Time Trial</h1>
+  <h2 id="ttEndSub">Seu tempo</h2>
+  <div class="ttTime" id="ttEndTime">0:00.0</div>
+  <div id="ttForm">
+    <input type="text" id="ttName" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Seu nome">
+    <button id="ttSend">Enviar ao ranking</button>
+  </div>
+  <button id="ttRank" class="sec">Ver ranking</button>
+  <button id="ttMenu" class="sec">Menu principal</button>
+</div></div>
+<div id="rank" class="overlay"><div class="panel">
+  <h1 id="rankHead">🏆 Ranking</h1>
+  <h2 id="rankSub">Time Trial: os menores tempos</h2>
+  <div class="tabs"><button id="rankPt" class="small">🇧🇷 Português</button><button id="rankEn" class="small sec">🇺🇸 English</button><button id="rankNl" class="small sec">🇳🇱 Nederlands</button></div>
+  <ol class="rankList" id="rankList"></ol>
+  <button id="rankClose" class="sec">Voltar</button>
+</div></div>
+<div id="endNote" class="overlay"><div class="en2">
+  <h3 id="enHead">Criatura Crunch – O Monstro</h3>
+  <p class="legal">This browser version is non-profit and exists only to preserve the original game, exactly as it was. Selling or reselling copies is forbidden. All trademarks, characters and content belong to their respective owners.</p>
+  <div class="enGrid">
+    <div class="box"><h4>Special thanks</h4><ul>
+      <li><b>Nightsy</b> (Nightsy Games) <span>· port for current Windows (archive.org), Portuguese manual and the Brazilian images translated from English</span></li>
+      <li><b>Class6 Interactive</b> <span>· Michael Nock</span></li>
+      <li><b>Allied Superproductions</b> <span>· John &amp; Ted Mathot</span></li>
+      <li><b>TechToons Ltd.</b> <span>(US)</span> · <b>MPO Vídeo</b> <span>(Brazil)</span> · <b>Sugah</b> <span>(Netherlands)</span></li>
+      <li><b>The XIIIth production</b> <span>· Dutch adaptation and dub</span></li>
+      <li><span>Every voice actor, translator and artist of the US, Brazilian and Dutch versions</span></li>
+    </ul></div>
+    <div class="box by">
+      <div class="dev">Preserved and Edited by</div>
+      <div class="name">Pedro Lisboa</div>
+      <div class="soc"><a href="https://x.com/phlisboa" target="_blank" rel="noopener">X @phlisboa</a><a href="https://instagram.com/phplisboa" target="_blank" rel="noopener">Instagram @phplisboa</a></div>
+      <p id="enUnlock" style="display:none"></p>
+      <button id="enGo">Continuar</button>
+    </div>
+  </div>
+</div></div>
+
+<script>
+  // idioma escolhido na tela inicial: define a pasta de dados antes de carregar o motor
+  var CRUNCH_LANG = 'pt';
+  try { var LS_LANG = localStorage.getItem('crunch.lang'); if (LS_LANG === 'en' || LS_LANG === 'nl') CRUNCH_LANG = LS_LANG; } catch (e) { }
+  window.CRUNCH_DATA = CRUNCH_LANG === 'en' ? 'data-en/' : CRUNCH_LANG === 'nl' ? 'data-nl/' : 'data/';
+  document.documentElement.lang = CRUNCH_LANG === 'en' ? 'en' : CRUNCH_LANG === 'nl' ? 'nl' : 'pt-BR';
+</script>
+<script src="engine.js"></script>
+<script src="achievements.js"></script>
+<script src="gallery.js"></script>
+<script src="jukebox.js"></script>
+<script src="hunt.js"></script>
+<script src="subs.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const cv = $('game');
+  const LANG = window.CRUNCH_LANG === 'en' || window.CRUNCH_LANG === 'nl' ? window.CRUNCH_LANG : 'pt';
+  const SAVE = LANG === 'en' ? 'crunch.save.en.v1' : LANG === 'nl' ? 'crunch.save.nl.v1' : 'crunch.save.v1';
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const T = {
+    pt: { newGame: 'Novo jogo', cont: 'Continuar jogo salvo', exp: 'Baixar save', imp: 'Carregar save',
+      hintTouch: 'Toque para interagir. Segurar o dedo equivale ao clique direito.<br>Inventário: segure o dedo sobre o Wesley ou use o botão 🎒.<br>Melhor com o celular na horizontal.',
+      hintMouse: 'Clique para interagir. Clique direito no Wesley (ou o botão 🎒) abre o inventário.<br>Esc pula cenas ou sai, F2 salva.',
+      pause: 'Pausa', resume: 'Voltar ao jogo', saveGame: 'Salvar jogo', esc: 'Pular cena / Sair (Esc)', full: 'Tela cheia', title: 'Menu principal',
+      chars: 'Visual', light: 'Original (1996)', remName: 'Remaster', visUnlocked: 'Você zerou o jogo! A Caça ao Cérebro do Brian foi liberada na tela inicial.', yes: 'Sim', no: 'Não', loading: 'Carregando…',
+      rotate: '📱↻<br>Gire o celular para a horizontal<br><small style="opacity:.7">ou toque aqui para jogar assim mesmo</small>',
+      saved: 'Jogo salvo', saveFail: 'Não foi possível salvar', noSave: 'Nenhum jogo salvo ainda', badSave: 'Arquivo de save inválido',
+      loadedSave: 'Save carregado: escolha "Continuar jogo salvo"', noInv: 'O inventário não está disponível agora',
+      hdNext: 'Visual Remaster', lightNext: 'Visual Original (1996)',
+      enSoon: 'A versão em inglês será adicionada em breve',
+            tt: '⏱ Time Trial', rank: '🏆 Ranking', gal: '🖼 Galeria', ach: '🏅 Conquistas',
+      ttAsk: 'Time Trial: começa um jogo novo e o cronômetro corre até você derrotar o Crunch.\n\nO tempo de carregamento e o menu de pausa não contam. Neste modo não dá para salvar.\n\nComeçar?',
+      ttNoSave: 'No Time Trial não dá para salvar', ttQuit: 'Sair do Time Trial? O tempo desta tentativa será perdido.',
+      ttEndHead: 'Fim de jogo!', ttEndSub: 'Seu tempo no Time Trial', ttName: 'Seu nome (2 a 16 caracteres)', ttSend: 'Enviar ao ranking',
+      ttSending: 'Enviando…', ttSent: 'Tempo enviado!', ttBadName: 'Use de 2 a 16 letras, números, espaço, ponto ou traço',
+      ttErr: 'Não foi possível enviar agora. Confira a internet e tente de novo.', ttRank: 'Ver ranking',
+      rankSub: 'Time Trial: os menores tempos (todos os idiomas)', rankEmpty: 'Nenhum tempo ainda. Seja o primeiro!', rankErr: 'Não foi possível carregar o ranking. Confira a internet.',
+      back: 'Voltar', cont2: 'Continuar',
+      enP1: 'Esta versão para navegador não tem fins lucrativos. Ela existe apenas para preservar o jogo original, do jeito que ele é.',
+      enP2: 'É proibida a venda ou revenda de cópias.', enDev: 'Desenvolvimento por',
+      iosFull: 'No iPhone o navegador não deixa sites ficarem em tela cheia.\n\nPara jogar em tela cheia: toque em Compartilhar (o quadrado com a seta) e depois em "Adicionar à Tela de Início". Abra o jogo pelo ícone novo: ele abre em tela cheia, sem as barras do Safari.', logoAlt: 'Criatura Crunch - O Monstro' },
+    en: { newGame: 'New game', cont: 'Continue saved game', exp: 'Download save', imp: 'Load save',
+      hintTouch: 'Tap to interact. Press and hold works as a right click.<br>Inventory: press and hold on Wesley or use the 🎒 button.<br>Best played in landscape.',
+      hintMouse: 'Click to interact. Right-click Wesley (or the 🎒 button) to open the inventory.<br>Esc skips scenes or quits, F2 saves.',
+      pause: 'Paused', resume: 'Back to game', saveGame: 'Save game', esc: 'Skip scene / Quit (Esc)', full: 'Full screen', title: 'Main menu',
+      chars: 'Visual', light: 'Original (1996)', remName: 'Remaster', visUnlocked: 'You beat the game! Brian\'s Brain Hunt is now unlocked on the title screen.', yes: 'Yes', no: 'No', loading: 'Loading…',
+      rotate: '📱↻<br>Turn your phone sideways<br><small style="opacity:.7">or tap here to play like this</small>',
+      saved: 'Game saved', saveFail: 'Could not save', noSave: 'No saved game yet', badSave: 'Invalid save file',
+      loadedSave: 'Save loaded: choose "Continue saved game"', noInv: 'The inventory is not available right now',
+      hdNext: 'Remaster look', lightNext: 'Original (1996) look',
+      enSoon: 'The English version is coming soon',
+            tt: '⏱ Time Trial', rank: '🏆 Leaderboard', gal: '🖼 Gallery', ach: '🏅 Achievements',
+      ttAsk: 'Time Trial: a new game starts and the clock runs until you defeat Crunch.\n\nLoading time and the pause menu do not count. Saving is disabled in this mode.\n\nStart?',
+      ttNoSave: 'Saving is disabled in Time Trial', ttQuit: 'Quit Time Trial? The time for this run will be lost.',
+      ttEndHead: 'The end!', ttEndSub: 'Your Time Trial time', ttName: 'Your name (2 to 16 characters)', ttSend: 'Submit to leaderboard',
+      ttSending: 'Sending…', ttSent: 'Time submitted!', ttBadName: 'Use 2 to 16 letters, numbers, spaces, dots or dashes',
+      ttErr: 'Could not submit right now. Check your connection and try again.', ttRank: 'View leaderboard',
+      rankSub: 'Time Trial: fastest times (all languages)', rankEmpty: 'No times yet. Be the first!', rankErr: 'Could not load the leaderboard. Check your connection.',
+      back: 'Back', cont2: 'Continue',
+      enP1: 'This browser version is non-profit. It exists only to preserve the original game, exactly as it was.',
+      enP2: 'Selling or reselling copies is forbidden.', enDev: 'Developed by',
+      iosFull: 'On iPhone the browser does not allow websites to go full screen.\n\nTo play full screen: tap Share (the square with the arrow) and then "Add to Home Screen". Open the game from the new icon: it opens full screen, without the Safari bars.', logoAlt: 'Creature Crunch' },
+    nl: { newGame: 'Nieuw spel', cont: 'Opgeslagen spel verdergaan', exp: 'Save downloaden', imp: 'Save laden',
+      hintTouch: 'Tik om iets te doen. Lang drukken werkt als rechtsklikken.<br>Inventaris: druk lang op Wessel of gebruik de knop 🎒.<br>Speel het liefst met je telefoon liggend.',
+      hintMouse: 'Klik om iets te doen. Rechtsklik op Wessel (of de knop 🎒) opent de inventaris.<br>Esc slaat scènes over of stopt, F2 slaat op.',
+      pause: 'Pauze', resume: 'Terug naar het spel', saveGame: 'Spel opslaan', esc: 'Scène overslaan / Stoppen (Esc)', full: 'Volledig scherm', title: 'Hoofdmenu',
+      chars: 'Uiterlijk', light: 'Origineel (1996)', remName: 'Remaster', visUnlocked: 'Je hebt het spel uitgespeeld! De Breinjacht van Brein staat nu in het hoofdmenu.', yes: 'Ja', no: 'Nee', loading: 'Laden…',
+      rotate: '📱↻<br>Draai je telefoon een kwartslag<br><small style="opacity:.7">of tik hier om toch zo te spelen</small>',
+      saved: 'Spel opgeslagen', saveFail: 'Opslaan is niet gelukt', noSave: 'Nog geen opgeslagen spel', badSave: 'Ongeldig save-bestand',
+      loadedSave: 'Save geladen: kies "Opgeslagen spel verdergaan"', noInv: 'De inventaris is nu niet beschikbaar',
+      hdNext: 'Uiterlijk: Remaster', lightNext: 'Uiterlijk: Origineel (1996)',
+      enSoon: 'The English version is coming soon', nlSoon: 'De Nederlandse versie komt binnenkort',
+            tt: '⏱ Time Trial', rank: '🏆 Ranglijst', gal: '🖼 Galerij', ach: '🏅 Prestaties',
+      ttAsk: 'Time Trial: er begint een nieuw spel en de klok loopt tot je Crunch verslaat.\n\nLaadtijd en het pauzemenu tellen niet mee. Opslaan kan niet in deze modus.\n\nBeginnen?',
+      ttNoSave: 'In Time Trial kun je niet opslaan', ttQuit: 'Time Trial stoppen? De tijd van deze poging gaat verloren.',
+      ttEndHead: 'Uitgespeeld!', ttEndSub: 'Jouw Time Trial-tijd', ttName: 'Jouw naam (2 tot 16 tekens)', ttSend: 'Naar de ranglijst sturen',
+      ttSending: 'Versturen…', ttSent: 'Tijd verstuurd!', ttBadName: 'Gebruik 2 tot 16 letters, cijfers, spaties, punten of streepjes',
+      ttErr: 'Versturen lukt nu niet. Controleer je internet en probeer het opnieuw.', ttRank: 'Ranglijst bekijken',
+      rankSub: 'Time Trial: de snelste tijden (alle talen)', rankEmpty: 'Nog geen tijden. Wees de eerste!', rankErr: 'De ranglijst kon niet geladen worden. Controleer je internet.',
+      back: 'Terug', cont2: 'Verder',
+      enP1: 'This browser version is non-profit. It exists only to preserve the original game, exactly as it was.',
+      enP2: 'Selling or reselling copies is forbidden.', enDev: 'Developed by',
+      iosFull: 'Op de iPhone laat de browser websites niet op volledig scherm draaien.\n\nVolledig scherm spelen: tik op Deel (het vierkantje met de pijl) en daarna op "Zet op beginscherm". Open het spel via het nieuwe icoon: dan draait het op volledig scherm, zonder de balken van Safari.', logoAlt: 'Monster Mix' },
+  }[LANG];
+  const setT = (id, k) => { const el = $(id); if (el) el.innerHTML = T[k]; };
+  [['btnNew', 'newGame'], ['btnCont', 'cont'], ['btnExp', 'exp'], ['btnImp', 'imp'], ['mHead', 'pause'], ['mResume', 'resume'],
+   ['mSave', 'saveGame'], ['mEsc', 'esc'], ['mFull', 'full'], ['mTitle', 'title'], ['msgYes', 'yes'], ['msgNo', 'no'], ['loading', 'loading'],
+   ['btnTT', 'tt'], ['btnRank', 'rank'], ['btnGal', 'gal'], ['btnAch', 'ach'], ['ttEndHead', 'ttEndHead'], ['ttEndSub', 'ttEndSub'], ['ttSend', 'ttSend'], ['ttRank', 'ttRank'], ['ttMenu', 'title'],
+   ['rankHead', 'rank'], ['enUnlock', 'visUnlocked'], ['rankSub', 'rankSub'], ['rankClose', 'back'], ['enGo', 'cont2']].forEach(a => setT(...a));
+  $('rotate').firstElementChild.innerHTML = T.rotate;
+  $('hint').innerHTML = touch ? T.hintTouch : T.hintMouse;
+  $('logo').alt = T.logoAlt; $('ttName').placeholder = T.ttName;
+  if (LANG === 'en') { const im = new Image(); im.onload = () => document.querySelectorAll('.logo').forEach(l => l.src = im.src); im.src = 'ui/logo-en.webp'; }
+  if (LANG === 'nl') { const im = new Image(); im.onload = () => document.querySelectorAll('.logo').forEach(l => l.src = im.src); im.src = 'ui/logo-nl.webp'; }
+  // idioma: tela própria antes do menu; trocar de idioma recarrega a página com a outra pasta de dados
+  $('btnLang').textContent = LANG === 'en' ? 'Language: English' : LANG === 'nl' ? 'Taal: Nederlands' : 'Idioma: Português';
+  $('pickPt').classList.toggle('sec', LANG !== 'pt'); $('pickEn').classList.toggle('sec', LANG !== 'en'); $('pickNl').classList.toggle('sec', LANG !== 'nl');
+  let enOk = false, nlOk = false;
+  fetch('data-en/adventure.json', { method: 'HEAD' }).then(r => { enOk = r.ok; }).catch(() => {});
+  fetch('data-nl/adventure.json', { method: 'HEAD' }).then(r => { nlOk = r.ok; }).catch(() => {});
+  function pick(l) {
+    if (l === LANG) { $('langScreen').classList.remove('show'); $('title').classList.add('show'); return; }
+    if (l === 'en' && !enOk) { toast(T.enSoon); return; }
+    if (l === 'nl' && !nlOk) { toast(T.nlSoon || 'De Nederlandse versie komt binnenkort'); return; }
+    try { localStorage.setItem('crunch.lang', l); sessionStorage.setItem('crunch.skipLang', '1'); } catch (e) { }
+    location.reload();
+  }
+  $('pickPt').onclick = () => pick('pt'); $('pickEn').onclick = () => pick('en'); $('pickNl').onclick = () => pick('nl');
+  $('btnLang').onclick = () => { $('title').classList.remove('show'); $('langScreen').classList.add('show'); };
+  try { if (sessionStorage.getItem('crunch.skipLang')) { sessionStorage.removeItem('crunch.skipLang'); $('langScreen').classList.remove('show'); $('title').classList.add('show'); } } catch (e) { }
+
+  function readSave() { try { return JSON.parse(localStorage.getItem(SAVE)); } catch (e) { return null; } }
+  function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => el.style.display = 'none', 2200); }
+
+  let msgResolve = null;
+  const ui = {
+    debug: /debug/.test(location.search),
+    save(s) { if (tt.on) { toast(T.ttNoSave); return; } try { localStorage.setItem(SAVE, JSON.stringify(s)); toast(T.saved); } catch (e) { toast(T.saveFail); } },
+    exit() { ttReset(); showTitle(); },
+    message(text, yesno) {
+      $('msgText').textContent = text.trim();
+      $('msgYesNo').style.display = yesno ? 'flex' : 'none';
+      $('msgOk').style.display = yesno ? 'none' : 'block';
+      $('msg').classList.add('show');
+      return new Promise(res => msgResolve = res);
+    },
+    onScene(n) { if (ui.debug) console.log('[cena]', n); sceneHook(n); },
+    // o desenho só muda a cada passo do jogo (24 por segundo) ou troca de cena: evita gastar bateria à toa
+    afterDraw() {
+      if (!fx || !remaster) return;
+      const k = eng.gameTime + '|' + (eng.cur ? eng.cur.name : '') + '|' + eng.running + '|' + fxDirty;
+      if (k === lastFxKey) return;
+      lastFxKey = k; fx.render();
+    },
+  };
+  $('msgYes').onclick = () => { $('msg').classList.remove('show'); crunchAch.skipped(); msgResolve && msgResolve(true); };
+  $('msgNo').onclick = () => { $('msg').classList.remove('show'); msgResolve && msgResolve(false); };
+  $('msgOk').onclick = () => { $('msg').classList.remove('show'); msgResolve && msgResolve(true); };
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  // o remaster (estilo G) já vem pintado nas imagens: sem filtro por cima
+  const fx = null, remaster = false; let lastFxKey = '', fxDirty = 0;
+  const eng = new CrunchEngine(cv, ui);
+  if (window.crunchSubs) crunchSubs.init({ eng, ui, LANG, toast });
+  // conquistas: ganchos no motor (castigo, cliques, pular abertura, itens)
+  { const rh = eng.runHandler, ck = eng.click;
+    eng.runHandler = function* (obj, name, args) { if (String(name).toLowerCase() === 'punish') crunchAch.punished(); return yield* rh.call(this, obj, name, args); };
+    eng.click = function (x, y, right) {
+      const sp = this.running && this.cur && this.cursorVisible ? this.hitSprite(Math.round(x), Math.round(y)) : null;
+      const ok = ck.call(this, x, y, right);
+      if (ok && sp && this.hasHandler(sp, right ? 'RightClicked' : 'Clicked')) crunchAch.clicked(this.cur.name + '/' + sp.name);
+      return ok;
+    };
+    setInterval(() => { if (eng.running && eng.advRt) crunchAch.items(eng.advRt.vars); }, 1000);
+  }
+  // visual: Remaster (padrão) ou Original (1996), liberado desde o início e trocado na hora
+  const VISKEY = 'crunch.visual2', UNLOCK = 'crunch.zerou';
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+  let unlocked = lsGet(UNLOCK) === '1';
+  let gfx = lsGet(VISKEY) === 'original' ? 'original' : 'hd';
+  function applyGfx() {
+    if (eng.hdSprites !== (gfx === 'hd')) eng.setHD(gfx === 'hd');
+    const t = T.chars + ': ' + (gfx === 'hd' ? T.remName : T.light);
+    $('mGfx').textContent = t; $('btnVis').textContent = t;
+    $('mGfx').style.display = ''; $('btnVis').style.display = '';
+  }
+  function toggleGfx(fromTitle) {
+    gfx = gfx === 'hd' ? 'original' : 'hd'; lsSet(VISKEY, gfx);
+    applyGfx(); if (!fromTitle) toast(gfx === 'hd' ? T.hdNext : T.lightNext);
+    if (gfx === 'original' && eng.running) crunchAch.unlock('retro');
+  }
+  $('mGfx').onclick = () => toggleGfx(false);
+  $('btnVis').onclick = () => toggleGfx(true);
+  applyGfx();
+  window.crunch = eng;
+  const ready = eng.boot();
+
+  // escala: 640x480 ocupando o máximo da tela, mantendo 4:3
+  function fit() {
+    const w = innerWidth, h = innerHeight, s = Math.min(w / 640, h / 480);
+    cv.style.width = Math.floor(640 * s) + 'px'; cv.style.height = Math.floor(480 * s) + 'px';
+    if (fx) { fx.resize(Math.floor(640 * s), Math.floor(480 * s)); fxDirty++; }
+  }
+  addEventListener('resize', fit); fit();
+
+  // música do menu: toca pelo Web Audio da própria página (sem player externo do celular).
+  // No iPhone o volume de <audio> não muda, então o fade antigo nunca terminava e a música seguia no jogo.
+  let mCtx = null, mBuf = null, mSrc = null, mGain = null, musicOn = true, mLoading = null;
+  function musicCtx() {
+    if (!mCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; mCtx = new AC(); mGain = mCtx.createGain(); mGain.connect(mCtx.destination); }
+    return mCtx;
+  }
+  function loadMusic() {
+    if (mBuf || mLoading || !musicCtx()) return mLoading;
+    mLoading = fetch('ui/menu.mp3').then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => mCtx.decodeAudioData(b, ok, no)))
+      .then(buf => { mBuf = buf; if (musicOn) playMusic(); }).catch(() => { mLoading = null; });
+    return mLoading;
+  }
+  function playMusic() {
+    if (!musicOn || document.hidden || !musicCtx()) return;
+    if (mCtx.state === 'suspended') mCtx.resume().catch(() => {});
+    if (!mBuf) { loadMusic(); return; }
+    if (mSrc) return;
+    mGain.gain.cancelScheduledValues(mCtx.currentTime); mGain.gain.setValueAtTime(.7, mCtx.currentTime);
+    mSrc = mCtx.createBufferSource(); mSrc.buffer = mBuf; mSrc.loop = true; mSrc.connect(mGain); mSrc.start();
+  }
+  function stopMusic(fade) {
+    musicOn = false;
+    if (!mSrc || !mCtx) return;
+    const s = mSrc, t = mCtx.currentTime, d = fade === false ? .05 : .6; mSrc = null;
+    mGain.gain.cancelScheduledValues(t); mGain.gain.setValueAtTime(mGain.gain.value, t); mGain.gain.linearRampToValueAtTime(0, t + d);
+    try { s.stop(t + d + .02); } catch (e) { }
+  }
+  loadMusic(); playMusic();
+  ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, () => { if (musicOn) playMusic(); }, true));
+  document.addEventListener('visibilitychange', () => {
+    if (!mCtx) return;
+    if (document.hidden) { if (mSrc) { try { mSrc.stop(); } catch (e) { } mSrc = null; } }
+    else if (musicOn) playMusic();
+  });
+
+  function showTitle() {
+    if (window.crunchHunt) crunchHunt.stop();
+    eng.stop(); document.body.classList.remove('playing');
+    $('menuBtn').style.display = 'none'; $('invBtn').style.display = 'none'; $('menu').classList.remove('show');
+    $('btnCont').disabled = !readSave();
+    $('title').classList.add('show');
+    musicOn = true; playMusic();
+  }
+  async function begin(saved) {
+    $('title').classList.remove('show');
+    stopMusic();
+    await ready;
+    document.body.classList.add('playing');
+    $('menuBtn').style.display = 'block'; $('invBtn').style.display = 'block';
+    if (gfx === 'original') crunchAch.unlock('retro');
+    if (saved) crunchAch.loadGame(); else crunchAch.newGame();
+    eng.start(saved);
+  }
+  $('btnCont').disabled = !readSave();
+  $('btnNew').onclick = () => { ttReset(); begin(null); };
+  $('btnCont').onclick = () => { const s = readSave(); if (s) { ttReset(); begin(s); } };
+  // levar o save para outro aparelho: baixar como arquivo e carregar no outro
+  $('btnExp').onclick = () => {
+    const s = localStorage.getItem(SAVE); if (!s) { toast(T.noSave); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([s], { type: 'application/json' }));
+    a.download = 'criatura-crunch-save.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+  $('btnImp').onclick = () => $('impFile').click();
+  $('impFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      if (!j || typeof j !== 'object' || !j.cur || !j.adv) throw 0;
+      localStorage.setItem(SAVE, JSON.stringify(j)); $('btnCont').disabled = false; toast(T.loadedSave);
+    } catch (err) { toast(T.badSave); }
+  };
+  $('rotate').onclick = () => $('rotate').classList.remove('allow');
+
+  // menu
+  let pausedByMenu = false;
+  function openMenu() { if (!eng.running) return; pausedByMenu = !eng.busy; eng.busy = true; if (eng.ac) eng.ac.suspend(); $('menu').classList.add('show'); }
+  function closeMenu() { $('menu').classList.remove('show'); if (pausedByMenu) { eng.busy = false; eng.last = performance.now(); } if (eng.ac) eng.ac.resume(); eng.kick(); }
+  $('menuBtn').onclick = openMenu;
+  $('invBtn').onclick = () => { if (!eng.inventory()) toast(T.noInv); };
+  $('mResume').onclick = closeMenu;
+  $('mSave').onclick = () => { closeMenu(); eng.key(113); };
+  $('mEsc').onclick = () => { closeMenu(); eng.key(27); };
+  const standalone = navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  const noFullscreenApi = !(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  if (standalone) $('mFull').style.display = 'none';   // aberto pelo ícone da tela de início: já está em tela cheia
+  // Tela cheia por padrão: o navegador só permite entrar em tela cheia depois de um clique ou tecla,
+  // então entramos no primeiro clique/tecla dentro da página. Se a pessoa sair pelo menu, respeitamos.
+  const FS_PREF = 'crunch-fullscreen';
+  const fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function enterFull() {
+    const d = document.documentElement;
+    const p = (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d);
+    if (p && p.catch) p.catch(() => {});
+    try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { }
+  }
+  if (!standalone && !noFullscreenApi) {
+    let autoDone = false;
+    const autoFull = e => {
+      if (autoDone || fsOn() || localStorage.getItem(FS_PREF) === '0') return;
+      if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'F11')) return;
+      if (e.target && e.target.id === 'mFull') return;   // o próprio botão do menu cuida disso
+      autoDone = true; enterFull();
+    };
+    ['pointerup', 'keydown'].forEach(ev => addEventListener(ev, autoFull, true));
+  }
+  $('mFull').onclick = () => {
+    const d = document.documentElement;
+    if (noFullscreenApi) { closeMenu(); ui.message(T.iosFull, false); return; }
+    if (!fsOn()) { localStorage.setItem(FS_PREF, '1'); enterFull(); closeMenu(); return; }
+    localStorage.setItem(FS_PREF, '0');
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { }
+    closeMenu();
+  };
+  $('mTitle').onclick = async () => {
+    const huntQ = window.crunchHunt && crunchHunt.quitMsg();
+    if ((tt.on && !tt.done) || huntQ) { $('menu').classList.remove('show'); if (!(await ui.message(huntQ || T.ttQuit, true))) { $('menu').classList.add('show'); return; } }
+    $('menu').classList.remove('show'); ttReset(); showTitle();
+  };
+
+  // entrada
+  function toGame(e) {
+    const r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left) * 640 / r.width, (e.clientY - r.top) * 480 / r.height];
+  }
+  let press = null;
+  cv.addEventListener('pointerdown', e => {
+    if (eng.ac && eng.ac.state === 'suspended' && !$('menu').classList.contains('show')) eng.ac.resume();
+    const [x, y] = toGame(e);
+    if (e.pointerType === 'mouse') { if (e.button === 2) eng.click(x, y, true); else if (e.button === 0) eng.click(x, y, false); return; }
+    press = { id: e.pointerId, x, y, sx: e.clientX, sy: e.clientY, long: false };
+    press.timer = setTimeout(() => { if (press) { press.long = true; eng.click(press.x, press.y, true); if (navigator.vibrate) navigator.vibrate(20); } }, 550);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') { const [x, y] = toGame(e); eng.hover(x, y); return; }
+    if (press && Math.hypot(e.clientX - press.sx, e.clientY - press.sy) > 24) { clearTimeout(press.timer); press = null; }
+  });
+  const endPress = e => {
+    if (!press || e.pointerId !== press.id) return;
+    clearTimeout(press.timer);
+    if (!press.long && e.type === 'pointerup') eng.tap(press.x, press.y);
+    press = null;
+  };
+  cv.addEventListener('pointerup', endPress);
+  cv.addEventListener('pointercancel', endPress);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('keydown', e => {
+    if (!eng.running) return;
+    if (e.key === 'Escape') { if ($('msg').classList.contains('show')) return; e.preventDefault(); eng.key(27); }
+    else if (e.key === 'F2' || (e.key === 's' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); eng.key(113); }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && eng.running && !$('menu').classList.contains('show')) openMenu(); });
+
+
+  // ------------------------------------------------ Time Trial
+  // Cronômetro de tempo real: para durante carregamentos, no menu de pausa e com o app em segundo plano.
+  // Começa no Novo jogo do modo e para quando o Crunch é derrotado (entrada da primeira cena do final).
+  const RANK_URL = 'https://vxzdsbzntultmefgwtov.supabase.co/rest/v1/';
+  const RANK_KEY = 'sb_publishable_BP09_OLwN8-ef6JBREcLcg_zbvUkZiy';
+  const NAME_RE = /^[A-Za-z0-9À-ÿ _.\-]{2,16}$/;
+  const tt = { on: false, done: false, ms: 0, last: 0, shown: '', sent: false, id: null };
+  function fmtTime(ms) {
+    const d = Math.floor(ms / 100) % 10, sec = Math.floor(ms / 1000), h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, ss = sec % 60;
+    const p2 = n => String(n).padStart(2, '0');
+    return (h ? h + ':' + p2(m) : m) + ':' + p2(ss) + '.' + d;
+  }
+  function ttReset() {
+    Object.assign(tt, { on: false, done: false, ms: 0, sent: false, id: null });
+    $('ttClock').style.display = 'none'; $('ttClock').classList.remove('done');
+    $('mSave').style.display = ''; clearTimeout(endT); $('endNote').classList.remove('show', 'vis');
+  }
+  function ttFrame(now) {
+    requestAnimationFrame(ttFrame);
+    const dt = Math.min(now - tt.last, 250); tt.last = now;
+    if (!tt.on || tt.done) return;
+    if (eng.running && eng.cur && !eng.transitioning && !document.hidden && !$('menu').classList.contains('show')) tt.ms += dt;
+    const t = fmtTime(tt.ms); if (t !== tt.shown) { tt.shown = t; $('ttClock').textContent = t; }
+  }
+  requestAnimationFrame(t => { tt.last = t; ttFrame(t); });
+  $('btnTT').onclick = async () => {
+    if (!(await ui.message(T.ttAsk, true))) return;
+    ttReset(); tt.on = true; tt.shown = ''; $('ttClock').textContent = fmtTime(0);
+    $('ttClock').style.display = 'block'; $('mSave').style.display = 'none';
+    begin(null);
+  };
+  let endT = null;
+  function sceneHook(n) {
+    crunchAch.scene(n);
+    if (n === 'Outro Sc.23' && !unlocked) { unlocked = true; lsSet(UNLOCK, '1'); applyGfx(); $('enUnlock').style.display = 'block'; }
+    if (n === 'Outro Sc.23' && tt.on && !tt.done) {
+      tt.done = true; $('ttClock').textContent = fmtTime(tt.ms); $('ttClock').classList.add('done'); crunchAch.ttDone(tt.ms);
+    }
+    if (n === 'Final') {   // tela final depois dos créditos: mostra o aviso
+      clearTimeout(endT);
+      endT = setTimeout(() => {
+        if (!eng.running || !eng.cur || eng.cur.name !== 'Final') return;
+        $('ttClock').style.display = 'none';
+        $('endNote').classList.add('show'); requestAnimationFrame(() => requestAnimationFrame(() => $('endNote').classList.add('vis')));
+      }, 3500);
+    }
+  }
+  $('enHead').textContent = LANG === 'en' ? 'Creature Crunch' : LANG === 'nl' ? 'Monster Mix' : 'Criatura Crunch – O Monstro';
+  $('enGo').onclick = () => {
+    $('endNote').classList.remove('show', 'vis');
+    if (tt.on && tt.done) showTtEnd(); else { ttReset(); showTitle(); }
+  };
+  function showTtEnd() {
+    $('ttEndTime').textContent = fmtTime(tt.ms);
+    try { $('ttName').value = localStorage.getItem('crunch.ttName') || ''; } catch (e) { }
+    $('ttForm').style.display = tt.sent ? 'none' : '';
+    $('ttSend').disabled = false; $('ttSend').textContent = T.ttSend;
+    $('ttEnd').classList.add('show');
+  }
+  $('ttName').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('ttSend').click(); });
+  $('ttSend').onclick = async () => {
+    const nome = $('ttName').value.trim().replace(/\s+/g, ' ');
+    if (!NAME_RE.test(nome)) { toast(T.ttBadName); return; }
+    $('ttSend').disabled = true; $('ttSend').textContent = T.ttSending;
+    try {
+      const r = await fetch(RANK_URL + 'rpc/enviar_tempo', { method: 'POST',
+        headers: { apikey: RANK_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_nome: nome, p_tempo_ms: Math.round(tt.ms), p_lingua: LANG }) });
+      const j = await r.json().catch(() => null);
+      if (!r.ok) throw new Error((j && j.hint) || T.ttErr);
+      tt.sent = true; tt.id = j; crunchAch.unlock('rank');
+      try { localStorage.setItem('crunch.ttName', nome); } catch (e) { }
+      toast(T.ttSent); $('ttEnd').classList.remove('show'); openRank(LANG, true);
+    } catch (err) {
+      $('ttSend').disabled = false; $('ttSend').textContent = T.ttSend;
+      toast(err && err.message && err.message !== 'Failed to fetch' ? err.message : T.ttErr);
+    }
+  };
+  $('ttRank').onclick = () => { $('ttEnd').classList.remove('show'); openRank(LANG, true); };
+  $('ttMenu').onclick = () => { $('ttEnd').classList.remove('show'); ttReset(); showTitle(); };
+
+  // ranking online (Supabase): leitura pública, gravação só pela função enviar_tempo
+  let rankFromEnd = false, rankLang = LANG, rankReq = 0;
+
+  // bandeirinhas desenhadas (o Windows não mostra emoji de bandeira)
+  window.crunchFlag = window.crunchFlag || (l => {
+    const s = { pt: '<rect width="21" height="15" fill="#009c3b"/><path d="M10.5 2 19 7.5 10.5 13 2 7.5z" fill="#ffdf00"/><circle cx="10.5" cy="7.5" r="3.3" fill="#002776"/>',
+      en: '<rect width="21" height="15" fill="#fff"/><path d="M0 0h21v1.15H0zm0 2.3h21v1.15H0zm0 2.3h21v1.15H0zm0 2.3h21v1.15H0zm0 2.3h21v1.15H0zm0 2.3h21v1.15H0zm0 2.3h21V15H0z" fill="#b22234"/><rect width="9" height="8.05" fill="#3c3b6e"/>',
+      nl: '<rect width="21" height="5" fill="#ae1c28"/><rect y="5" width="21" height="5" fill="#fff"/><rect y="10" width="21" height="5" fill="#21468b"/>' }[l];
+    const sp = document.createElement('span'); sp.className = 'flag'; sp.title = { pt: 'Português', en: 'English', nl: 'Nederlands' }[l] || '';
+    if (s) sp.innerHTML = '<svg viewBox="0 0 21 15" width="21" height="15">' + s + '</svg>';
+    return sp;
+  });
+  async function loadRank(lang) {
+    rankLang = lang; const my = ++rankReq;
+    $('rankPt').classList.toggle('sec', lang !== 'pt'); $('rankEn').classList.toggle('sec', lang !== 'en'); $('rankNl').classList.toggle('sec', lang !== 'nl');
+    const list = $('rankList'); list.innerHTML = '<li class="rankMsg">' + T.loading + '</li>';
+    const row = (pos, nome, ms, me, lg) => {
+      const li = document.createElement('li'); if (me) li.className = 'me';
+      [['pos', pos + '.'], ['nm', nome], ['tm', fmtTime(ms)]].forEach(([c, t]) => { const sp = document.createElement('span'); sp.className = c; sp.textContent = t; li.appendChild(sp); });
+      li.insertBefore(crunchFlag(lg), li.children[1]);
+      return li;
+    };
+    try {
+      const r = await fetch(RANK_URL + 'ranking?select=id,nome,tempo_ms,lingua&order=tempo_ms.asc,id.asc&limit=50', { headers: { apikey: RANK_KEY } });
+      if (!r.ok) throw 0;
+      const rows = await r.json(); if (my !== rankReq) return;
+      list.innerHTML = '';
+      if (!rows.length) { list.innerHTML = '<li class="rankMsg">' + T.rankEmpty + '</li>'; return; }
+      rows.forEach((x, i) => list.appendChild(row(i + 1, x.nome, x.tempo_ms, x.id === tt.id, x.lingua)));
+      if (tt.id && !rows.some(x => x.id === tt.id)) {   // fora do top 50: mostra a posição
+        const c = await fetch(RANK_URL + 'ranking?select=id&tempo_ms=lt.' + Math.round(tt.ms),
+          { method: 'HEAD', headers: { apikey: RANK_KEY, Prefer: 'count=exact' } });
+        const n = +((c.headers.get('content-range') || '').split('/')[1]);
+        if (my !== rankReq) return;
+        const gap = document.createElement('li'); gap.className = 'rankMsg'; gap.textContent = '…'; list.appendChild(gap);
+        list.appendChild(row(isNaN(n) ? '?' : n + 1, $('ttName').value.trim(), tt.ms, true, LANG));
+      }
+      const me = list.querySelector('.me'); if (me) me.scrollIntoView({ block: 'nearest' });
+    } catch (e) { if (my === rankReq) list.innerHTML = '<li class="rankMsg">' + T.rankErr + '</li>'; }
+  }
+  function openRank(lang, fromEnd) {
+    rankFromEnd = !!fromEnd; $('rank').classList.toggle('menuBg', !rankFromEnd); $('title').classList.remove('show'); $('rank').classList.add('show'); loadRank(lang);
+  }
+  $('rankPt').onclick = () => loadRank('pt'); $('rankEn').onclick = () => loadRank('en'); $('rankNl').onclick = () => loadRank('nl');
+  $('btnRank').onclick = () => openRank(LANG, false);
+  $('btnJuke').onclick = () => { $('title').classList.remove('show'); musicOn = false; stopMusic(); openJukebox(() => { $('title').classList.add('show'); musicOn = true; playMusic(); }); };
+  $('btnAch').onclick = () => { $('title').classList.remove('show'); openAchievements(() => $('title').classList.add('show')); };
+  $('btnGal').onclick = () => { $('title').classList.remove('show'); openGallery(LANG, () => $('title').classList.add('show')); };
+  $('rankClose').onclick = () => { $('rank').classList.remove('show'); if (rankFromEnd) showTtEnd(); else $('title').classList.add('show'); };
+
+  // Caça ao Cérebro (hunt.js): acesso ao que ele precisa daqui
+  if (window.crunchHunt) crunchHunt.init({ eng, ui, toast, showTitle, openMenu, closeMenu, stopMusic, ready, LANG, fmtTime, ttReset,
+    RANK_URL, RANK_KEY, NAME_RE, unlocked: () => unlocked });
+
+  // indicador de carregamento
+  setInterval(() => { $('loading').classList.toggle('on', eng.running && eng.transitioning); }, 300);
+})();
+</script>
+</body>
+</html>

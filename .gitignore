@@ -1,0 +1,20 @@
+# Game data is never committed: generate it from your own copy of the game
+web/data/
+web/data-en/
+web/data-nl/
+web/subs/
+web/ui/
+web/apresentacao/
+web/download/
+*.mp3
+*.wav
+*.avi
+*.webp
+*.iso
+*.onnx
+*.pth
+# Secrets
+*.keystore
+*.jks
+.env
+__pycache__/
