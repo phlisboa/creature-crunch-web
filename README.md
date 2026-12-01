@@ -1,11 +1,21 @@
-# Creature Crunch Web
+# Creature Crunch Web: play Creature Crunch (1996) in your browser
 
-> **PT:** Port de fã do adventure de 1996 *Criatura Crunch* para o navegador. Roda no PC e no celular, em português, inglês e holandês. Este repositório tem **só o código**: para jogar, acesse o site; para rodar localmente, use a sua própria cópia do jogo.
+**Creature Crunch** · **Criatura Crunch – O Monstro** · **Monster Mix**
 
-A fan-made browser port of **Creature Crunch** (1996), the cartoon point-and-click adventure
-starring the voices of Martin Short and Eugene Levy. It runs on PC and phones, with no install.
+A fan-made browser port of **Creature Crunch** (1996), the cartoon point-and-click CD-ROM adventure by TechToons
+and Class6 Interactive, starring the voices of Martin Short and Eugene Levy. Play it free on PC, Android and iPhone,
+with no install, in English, Brazilian Portuguese or Dutch.
 
-**Play:** https://criatura-crunch.pages.dev
+| | Play now |
+| --- | --- |
+| 🇬🇧 English: **Creature Crunch** | https://criatura-crunch.pages.dev/en |
+| 🇧🇷 Português: **Criatura Crunch – O Monstro** | https://criatura-crunch.pages.dev/ |
+| 🇳🇱 Nederlands: **Monster Mix** | https://criatura-crunch.pages.dev/nl |
+| Straight to the game | https://criatura-crunch.pages.dev/jogar |
+
+> **PT:** Jogue **Criatura Crunch – O Monstro** (1996) grátis no navegador, no PC e no celular, com a dublagem brasileira original da MPO Vídeo, remaster em HD e legendas. Port de fã, sem fins lucrativos. Este repositório tem **só o código**: para jogar, acesse o site; para rodar localmente, use a sua própria cópia do jogo.
+>
+> **NL:** Speel **Monster Mix** (Sugah, 1998), de Nederlandse versie van Creature Crunch, gratis in je browser op pc en telefoon, met de originele Nederlandse stemmen, HD-remaster en ondertitels. Een fanproject zonder winstoogmerk. Deze repository bevat **alleen de code**.
 
 This is a fan tribute, made for free and with no commercial purpose. It is not affiliated
 with the original developers or publishers.
