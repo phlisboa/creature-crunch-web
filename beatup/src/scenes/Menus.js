@@ -151,6 +151,7 @@ export class MapScene extends Phaser.Scene {
     Input.flush();
     this.t = 0;
     this.makeHeroTex();
+    this.events.off('resume');
     this.events.on('resume', () => { Input.flush(); this.makeHeroTex(); });
   }
   makeHeroTex() {

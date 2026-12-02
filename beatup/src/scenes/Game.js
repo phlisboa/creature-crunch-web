@@ -26,6 +26,8 @@ export class Game extends Phaser.Scene {
   init(data) { this.stageIndex = data.stage || 0; }
 
   create() {
+    // the scene instance is reused between stages: drop references to the previous run's objects
+    this.player = null; this.boss = null; this.hudTarget = null; this.pauseUi = null;
     const save = this.save = Save.get();
     const stage = this.stage = STAGES[this.stageIndex];
     this.hero = HEROES[save.hero];
@@ -74,6 +76,7 @@ export class Game extends Phaser.Scene {
     }
     Input.flush();
 
+    this.events.off('resume');
     this.events.on('resume', () => { Input.flush(); this.onGearChanged(); });
   }
 
