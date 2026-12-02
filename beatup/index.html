@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Philosofist</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Beat 'em up com loot estilo Diablo, estrelando filósofos, cientistas e místicos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #0b0814; --fg: #f3ead7; --accent: #ffcc33; --btn: rgba(255,255,255,0.14); --btn-line: rgba(255,255,255,0.35); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0b0814; --fg: #f3ead7; } }
+  :root[data-theme="dark"] { --bg: #0b0814; --fg: #f3ead7; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); overflow: hidden; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #game { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #game canvas { image-rendering: pixelated; }
+  #touch { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 5; font-family: 'Press Start 2P', monospace; }
+  body.touch #touch { display: block; }
+  #stick { position: absolute; left: 4vmin; bottom: 6vmin; width: 30vmin; height: 30vmin; border-radius: 50%;
+    background: var(--btn); border: 2px solid var(--btn-line); pointer-events: auto; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 12vmin; height: 12vmin; margin: -6vmin 0 0 -6vmin; border-radius: 50%;
+    background: rgba(255,255,255,0.4); }
+  .tbtn { position: absolute; width: 15vmin; height: 15vmin; border-radius: 50%; background: var(--btn); border: 2px solid var(--btn-line);
+    color: var(--fg); display: flex; align-items: center; justify-content: center; font-size: 2.6vmin; pointer-events: auto; }
+  .tbtn.on { background: rgba(255,204,51,0.45); }
+  #bA { right: 20vmin; bottom: 5vmin; } #bB { right: 3vmin; bottom: 17vmin; } #bS { right: 20vmin; bottom: 23vmin; }
+  #bM { right: 3vmin; top: 3vmin; width: 10vmin; height: 10vmin; } #bI { right: 15vmin; top: 3vmin; width: 10vmin; height: 10vmin; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <div class="tbtn" id="bA">SOCO</div>
+  <div class="tbtn" id="bB">PULO</div>
+  <div class="tbtn" id="bS">ESP</div>
+  <div class="tbtn" id="bI">BAG</div>
+  <div class="tbtn" id="bM">II</div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
