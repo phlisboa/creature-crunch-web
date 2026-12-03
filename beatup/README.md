@@ -69,6 +69,14 @@ ouro **em dobro** e garante um item Raro ou melhor. Cada morte vira uma históri
 2. `python3 tools/slice_sheet.py art/raw/<id>_sheet.png src/assets/art/<id> --height 300`
 3. Importe o arquivo em `src/gfx/painted.js` e adicione uma entrada em `PAINTED`. Pronto: o jogo usa a arte no lugar do boneco.
 
+## Animação com muitos quadros por ação (v0.3)
+Além das 6 poses, cada herói pode ganhar folhas com vários quadros por ação (correr, pulo, combo, dano...).
+Os prompts prontos e os nomes de arquivo estão em [`art/PROMPTS.md`](art/PROMPTS.md).
+1. Salve as folhas em `art/raw/anim/<id>/<acao>.png` (fundo verde, uma ação por imagem).
+2. `python3 tools/slice_anim.py <id> --preview` gera `src/assets/art/<id>_anim.png/.json`. O jogo carrega sozinho.
+3. Ação sem folha continua com a animação procedural: squash & stretch, inclinação, cambalhota na corrida+pulo,
+   agachamento antes do pulo, aterrissagem, rastro (after-image), smear nos golpes e poeira nos passos.
+
 ## Nota sobre personagens reais
 Usamos apenas figuras **históricas falecidas há muito tempo**, retratadas como caricaturas respeitosas e paródicas.
 **Evitamos pessoas vivas** e figuras cujo espólio licencia nome e imagem comercialmente (ex.: Albert Einstein, cujos

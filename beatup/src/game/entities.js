@@ -1,7 +1,7 @@
 import { sfx } from '../core/audio.js';
 import { Input } from '../core/input.js';
 import { WALK_TOP, WALK_BOTTOM } from '../data/stages.js';
-import { POSE_MAP } from '../gfx/painted.js';
+import { animatePainted, ghost } from '../gfx/painted.js';
 
 export const GRAVITY = 1500;
 const SCALE = 2;
@@ -63,21 +63,6 @@ export class Fighter {
     return true;
   }
   frame(n) { if (this.frameName !== n) { this.frameName = n; if (!this.paint) this.sprite.setFrame(n); } }
-  renderPainted() {
-    const s = this.sprite, p = this.paint;
-    const m = POSE_MAP[this.frameName] || POSE_MAP.idle0;
-    const f = p.frames[m.pose] || p.frames.idle;
-    if (this.paintPose !== m.pose) { this.paintPose = m.pose; s.setFrame(m.pose); }
-    const flip = this.facing < 0;
-    s.flipX = flip;
-    s.setOrigin(flip ? 1 - f.ax : f.ax, 1);
-    let sy = m.sy;
-    if (m.pose === 'idle' && this.frameName.startsWith('idle')) sy *= 1 + Math.sin(this.scene.time.now / 260) * 0.012;
-    const k = p.scale * (this.paintScale || 1);
-    s.setScale(k * m.sx, k * sy);
-    s.rotation = (m.rot * this.facing) * Math.PI / 180;
-    s.y += m.dy;
-  }
   handPos(back = false) {
     const f = this.sheet.frames[this.frameName];
     const h = back ? f.back : f.hand;
@@ -179,7 +164,7 @@ export class Fighter {
     const s = this.sprite;
     s.x = Math.round(this.x); s.y = Math.round(this.y - this.z);
     s.flipX = this.facing < 0;
-    if (this.paint) this.renderPainted();
+    if (this.paint) animatePainted(this);
     s.setDepth(this.y + (this.depthBias || 0));
     this.shadow.x = this.x; this.shadow.y = this.y + 1; this.shadow.setDepth(this.y - 400);
     const k = Math.max(0.4, 1 - this.z / 300);
@@ -239,15 +224,25 @@ export class Player extends Fighter {
     // tap detection for running
     for (const d of ['left', 'right']) {
       if (Input.pressed(d)) {
-        if (now - this.lastTap[d] < 260) this.running = true;
+        if (now - this.lastTap[d] < 260 && !this.running) {
+          this.running = true;
+          // kick-off burst
+          this.scene.fx.dust(this.x - (d === 'left' ? -1 : 1) * 14, this.y, 5);
+          if (this.paint) ghost(this, { alpha: 0.45, life: 220, tint: this.paint.trail });
+        }
         this.lastTap[d] = now;
       }
     }
-    if (!Input.down('left') && !Input.down('right')) this.running = false;
+    if (!Input.down('left') && !Input.down('right')) {
+      if (this.running && this.state === 'walk') this.scene.fx.dust(this.x + this.facing * 12, this.y, 4); // skid
+      this.running = false;
+    }
 
     switch (this.state) {
       case 'idle': case 'walk': this.updateGround(dt); break;
+      case 'jumpsquat': this.frame('idle0'); if (this.t >= 55) this.launchJump(); break;
       case 'jump': this.updateJump(dt); break;
+      case 'land': this.updateLand(dt); break;
       case 'attack': this.updateAttack(dt); break;
       case 'grab': this.updateGrab(dt); break;
       case 'special': this.updateSpecial(dt); break;
@@ -291,9 +286,10 @@ export class Player extends Fighter {
     }
 
     if (Input.pressed('jump')) {
-      this.setState('jump'); this.vz = 560; this.z = 1; this.jumpAttacked = false;
-      this.vx = dx * (this.running ? 260 : 170) * sp; this.vy = dy * 60;
-      sfx.jump(); return;
+      // short anticipation crouch, then launch (see launchJump)
+      this.jumpDir = [dx, dy]; this.jumpRun = this.running;
+      this.setState('jumpsquat'); this.vx *= 0.3; this.vy *= 0.3;
+      return;
     }
     if (Input.pressed('special')) return this.startSpecial();
     if (Input.pressed('attack')) {
@@ -305,6 +301,23 @@ export class Player extends Fighter {
       const chainReset = this.scene.time.now - (this.lastAttackEnd || 0) > 420;
       return this.startMove(chainReset ? 'jab' : (this.nextChain || 'jab'));
     }
+  }
+
+  launchJump() {
+    const [dx, dy] = this.jumpDir || [0, 0];
+    const sp = this.stats.speedMul;
+    this.setState('jump'); this.vz = 560; this.z = 1; this.jumpAttacked = false;
+    this.vx = dx * (this.jumpRun ? 260 : 170) * sp; this.vy = dy * 60;
+    this.flipJump = this.jumpRun && dx !== 0;
+    this.scene.fx.dust(this.x, this.y, 3);
+    sfx.jump();
+  }
+  updateLand(dt) {
+    this.frame('idle0');
+    this.vx *= 0.75; this.vy *= 0.75; this.physics(dt);
+    const [dx, dy] = this.inputDir();
+    const busy = Input.pressed('attack') || Input.pressed('jump') || Input.pressed('special');
+    if (this.t >= 110 || (this.t >= 45 && (busy || dx || dy))) { this.setState('idle'); this.updateGround(dt); }
   }
 
   updateJump(dt) {
@@ -319,9 +332,10 @@ export class Player extends Fighter {
     }
     if (this.move) { this.frame('jkick'); this.mt += dt * 1000; this.checkHits(this.move); }
     if (this.z <= 0 && this.vz <= 0 && this.t > 50) {
-      this.z = 0; this.vz = 0; sfx.land(); this.scene.fx.dust(this.x, this.y, 4);
+      this.z = 0; this.vz = 0; sfx.land();
+      this.scene.fx.dust(this.x - 16, this.y, 3); this.scene.fx.dust(this.x + 16, this.y, 3);
       if (this.move && this.has('maca')) this.scene.gravityWave(this);
-      this.move = null; this.setState('idle'); this.vx = 0; this.vy = 0;
+      this.move = null; this.flipJump = false; this.setState('land'); this.vx *= 0.5; this.vy = 0;
       this.inv = Math.max(this.inv, 0);
     }
   }
