@@ -5,6 +5,7 @@ import { Save } from '../core/save.js';
 import { HEROES } from '../data/characters.js';
 import { SLOTS, SLOT_NAMES, RARITIES, IDEAS, statLine, computeStats, applyGearToLook } from '../data/items.js';
 import { registerFighter } from '../gfx/puppet.js';
+import { paintedSprite } from '../gfx/painted.js';
 import { salvageValue } from './Game.js';
 import { txt } from './Menus.js';
 
@@ -23,7 +24,8 @@ export class Inventory extends Phaser.Scene {
     this.add.rectangle(GX + COLS * CELL / 2 - 4, GY + ROWS * CELL / 2 - 4, COLS * CELL + 16, ROWS * CELL + 16, 0x1a1030).setStrokeStyle(3, 0x4a3a6a);
     this.add.rectangle(835, 290, 220, 470, 0x1a1030).setStrokeStyle(3, 0x4a3a6a);
     this.g = this.add.graphics();
-    this.heroSpr = this.add.sprite(220, 330, 'hero_' + this.hero.id, 'idle0').setScale(3.4).setOrigin(0.5, 1);
+    this.heroPaint = paintedSprite(this, 190, 340, this.hero.id, 230);
+    this.heroSpr = this.add.sprite(220, 330, 'hero_' + this.hero.id, 'idle0').setScale(3.4).setOrigin(0.5, 1).setVisible(!this.heroPaint);
     this.statsText = txt(this, 30, 404, '', 7, '#d8d0e8', { lineSpacing: 5, strokeThickness: 2 });
     this.goldText = txt(this, 372, 384, '', 10, '#ffd84a');
     this.tip = txt(this, 734, 70, '', 8, '#ffffff', { wordWrap: { width: 196 }, lineSpacing: 5, strokeThickness: 2 });

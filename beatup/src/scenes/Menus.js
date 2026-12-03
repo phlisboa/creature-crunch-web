@@ -4,7 +4,8 @@ import { sfx, initAudio, playMusic } from '../core/audio.js';
 import { Save, xpForLevel } from '../core/save.js';
 import { STAGES } from '../data/stages.js';
 import { HEROES, BOSSES } from '../data/characters.js';
-import { buildBackground } from '../gfx/backgrounds.js';
+import { buildBackground, addPaintedBackground } from '../gfx/backgrounds.js';
+import { paintedSprite } from '../gfx/painted.js';
 import { RARITIES, IDEAS } from '../data/items.js';
 import { RANKS } from '../game/systems.js';
 
@@ -14,21 +15,25 @@ export const fixText = (s) => String(s).replace(/[ÁÀÂÃ]/g, 'A').replace(/[É
 export const txt = (scene, x, y, s, size = 12, color = '#ffffff', extra = {}) =>
   scene.add.text(x, y, fixText(s), { fontFamily: FONT, fontSize: size + 'px', color, stroke: '#0a0610', strokeThickness: Math.max(3, size / 3), ...extra });
 
-const MENU_MUSIC = { id: 'menu', seed: 7, bpm: 112, root: 45, scale: 'dorian', prog: [0, 5, 3, 4] };
+const MENU_MUSIC = { id: 'menu', track: 'main', filter: 900, vol: 2.0, seed: 7, bpm: 112, root: 45, scale: 'dorian', prog: [0, 5, 3, 4] };
 
 // ------------------------------------------------------------------ TITLE
 export class Title extends Phaser.Scene {
   constructor() { super('Title'); }
   create() {
-    buildBackground(this, 'bgT', STAGES[0]);
-    this.far = this.add.tileSprite(0, 0, 480, 270, 'bgT_far').setOrigin(0).setScale(2);
-    this.mid = this.add.tileSprite(0, 0, 480, 270, 'bgT_mid').setOrigin(0).setScale(2);
-    this.near = this.add.tileSprite(0, 0, 480, 270, 'bgT_near').setOrigin(0).setScale(2);
-    this.add.rectangle(480, 270, 960, 540, 0x0a0610, 0.45);
+    const painted = addPaintedBackground(this, STAGES[0], 960);
+    if (painted) { this.far = painted.far; this.near = painted.floor; this.mid = null; }
+    else {
+      buildBackground(this, 'bgT', STAGES[0]);
+      this.far = this.add.tileSprite(0, 0, 480, 270, 'bgT_far').setOrigin(0).setScale(2);
+      this.mid = this.add.tileSprite(0, 0, 480, 270, 'bgT_mid').setOrigin(0).setScale(2);
+      this.near = this.add.tileSprite(0, 0, 480, 270, 'bgT_near').setOrigin(0).setScale(2);
+    }
+    this.add.rectangle(480, 270, 960, 540, 0x0a0610, painted ? 0.35 : 0.45);
     // heroes lineup
     const ids = Object.keys(HEROES);
-    this.heroes = ids.map((id, i) => this.add.sprite(330 + i * 150, 470, 'hero_' + id, 'idle0').setScale(3).setOrigin(0.5, 1));
-    this.boss = this.add.sprite(860, 470, 'boss_nietzsche', 'idle0').setScale(3).setOrigin(0.5, 1).setFlipX(true).setTint(0x6a2a4a);
+    this.heroes = ids.map((id, i) => paintedSprite(this, 250 + i * 190, 500, id, 210) || this.add.sprite(330 + i * 150, 470, 'hero_' + id, 'idle0').setScale(3).setOrigin(0.5, 1));
+    this.boss = null;
     const logo = txt(this, 480, 110, 'PHILOSOFIST', 54, '#ffe14f', { strokeThickness: 12 }).setOrigin(0.5);
     txt(this, 480, 170, 'PANCADARIA FILOSÓFICA · COM LOOT', 14, '#ff4fd8').setOrigin(0.5);
     this.tweens.add({ targets: logo, y: 104, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.inOut' });
@@ -48,9 +53,9 @@ export class Title extends Phaser.Scene {
   update(time, delta) {
     Input.poll();
     this.t += delta;
-    this.far.tilePositionX += delta * 0.01; this.mid.tilePositionX += delta * 0.02; this.near.tilePositionX += delta * 0.05;
+    this.far.tilePositionX += delta * 0.01; if (this.mid) this.mid.tilePositionX += delta * 0.02; this.near.tilePositionX += delta * 0.03;
     this.press.setVisible(Math.floor(this.t / 500) % 2 === 0);
-    this.heroes.forEach((h, i) => h.setFrame(['idle0', 'idle1'][Math.floor((this.t + i * 200) / 450) % 2]));
+    this.heroes.forEach((h, i) => { if (h.pose) h.setScale(h.scaleX, h.scaleX * (1 + Math.sin((this.t + i * 300) / 260) * 0.012)); else h.setFrame(['idle0', 'idle1'][Math.floor((this.t + i * 200) / 450) % 2]); });
     if (Input.pressed('confirm') || Input.pressed('pause')) this.go();
   }
 }
@@ -70,7 +75,7 @@ export class Select extends Phaser.Scene {
       const x = 170 + i * 310;
       const c = this.add.container(x, 290);
       const bg = this.add.rectangle(0, 0, 280, 420, 0x24163a).setStrokeStyle(4, 0x4a3a6a);
-      const spr = this.add.sprite(0, -14, 'hero_' + id, 'idle0').setScale(2.6).setOrigin(0.5, 1);
+      const spr = paintedSprite(this, 0, -14, id, 196) || this.add.sprite(0, -14, 'hero_' + id, 'idle0').setScale(2.6).setOrigin(0.5, 1);
       const name = txt(this, 0, 0, h.name.toUpperCase(), 16, '#ffe14f').setOrigin(0.5);
       const title = txt(this, 0, 26, h.title, 8, '#ff4fd8').setOrigin(0.5);
       const era = txt(this, 0, 42, h.era, 8, '#a89ab8').setOrigin(0.5);
@@ -99,7 +104,8 @@ export class Select extends Phaser.Scene {
       const on = i === this.sel;
       k.bg.setStrokeStyle(4, on ? 0xffe14f : 0x4a3a6a);
       k.c.setScale(on ? 1.04 : 0.96);
-      k.spr.setFrame(on ? ['idle0', 'jab1', 'cross', 'kick', 'idle1', 'upper'][Math.floor(this.t / 300) % 6] : 'idle0');
+      if (k.spr.pose) k.spr.pose(on ? ['idle', 'attack1', 'idle', 'attack2', 'walk', 'idle'][Math.floor(this.t / 420) % 6] : 'idle');
+      else k.spr.setFrame(on ? ['idle0', 'jab1', 'cross', 'kick', 'idle1', 'upper'][Math.floor(this.t / 300) % 6] : 'idle0');
     });
     if (Input.pressed('confirm')) this.choose();
   }
@@ -120,7 +126,7 @@ export class MapScene extends Phaser.Scene {
     const h = HEROES[save.hero];
     txt(this, 24, 64, `${h.name} · Nível ${save.level} · ◉ ${save.gold} dracmas`, 10, '#ffffff');
     txt(this, 24, 82, `XP ${save.xp}/${xpForLevel(save.level)} · Abates ${save.stats.kills} · Lendários ${save.stats.legendaries}`, 8, '#a89ab8');
-    this.heroSpr = this.add.sprite(860, 150, 'hero_' + save.hero, 'idle0');
+    this.heroSpr = null;
     this.sel = Math.min(save.unlocked, STAGES.length) - 1;
     // stage nodes along a path
     const pts = [[150, 330], [320, 250], [490, 330], [660, 250], [830, 330]];
@@ -155,8 +161,8 @@ export class MapScene extends Phaser.Scene {
     this.events.on('resume', () => { Input.flush(); this.makeHeroTex(); });
   }
   makeHeroTex() {
-    // reuse hero base sheet on the map
-    this.heroSpr.setTexture('hero_' + this.save.hero, 'idle0').setScale(3);
+    if (this.heroSpr) this.heroSpr.destroy();
+    this.heroSpr = paintedSprite(this, 870, 236, this.save.hero, 170) || this.add.sprite(860, 150, 'hero_' + this.save.hero, 'idle0').setScale(3);
   }
   openBag() { sfx.confirm(); this.scene.launch('Inventory', { from: 'Map' }); this.scene.pause(); }
   play() {
@@ -173,7 +179,8 @@ export class MapScene extends Phaser.Scene {
     this.nodes.forEach((n, i) => n.c.setScale(i === this.sel ? 1.15 + Math.sin(this.t / 200) * 0.04 : 1));
     const s = STAGES[this.sel], b = BOSSES[s.boss];
     this.info.setText(fixText(`${s.name.toUpperCase()} — ${s.sub}\nChefe: ${b.name}, ${b.title}\nNível dos itens ~${s.ilvl}${this.save.cleared[s.id] ? '  ·  ★ concluída (farm liberado)' : ''}`));
-    this.heroSpr.setFrame(['idle0', 'idle1'][Math.floor(this.t / 450) % 2]);
+    if (!this.heroSpr.pose) this.heroSpr.setFrame(['idle0', 'idle1'][Math.floor(this.t / 450) % 2]);
+    else this.heroSpr.setScale(this.heroSpr.scaleX, this.heroSpr.scaleX * (1 + Math.sin(this.t / 260) * 0.012));
     if (Input.pressed('confirm')) this.play();
     if (Input.pressed('inventory')) this.openBag();
     if (Input.pressed('hero')) this.scene.start('Select');

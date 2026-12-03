@@ -6,7 +6,7 @@ import { STAGES, WALK_TOP, WALK_BOTTOM } from '../data/stages.js';
 import { HEROES, ENEMIES, BOSSES, rivalName } from '../data/characters.js';
 import { computeStats, applyGearToLook, generateItem, rollRarity, RARITIES, IDEAS } from '../data/items.js';
 import { registerFighter } from '../gfx/puppet.js';
-import { buildBackground } from '../gfx/backgrounds.js';
+import { buildBackground, addPaintedBackground } from '../gfx/backgrounds.js';
 import { Player, Enemy } from '../game/entities.js';
 import { fixText } from './Menus.js';
 import { StyleMeter, FX, Projectile, Pickup, Breakable, RANKS } from '../game/systems.js';
@@ -19,6 +19,13 @@ const ELITES = [
   { name: 'Vampírico', vamp: true, tint: 0xff9090 },
   { name: 'Ardente', burn: true, tint: 0xffc070 },
 ];
+
+const SHADOW_ART = {
+  sofista: { art: ['diogenes', 'tesla'], tint: 0x9a5a4a, scale: 0.94 },
+  niilista: { art: ['hypatia', 'tesla'], tint: 0x5a4a82, scale: 0.98 },
+  dogmatico: { art: ['diogenes', 'hypatia'], tint: 0x8a2a3a, scale: 1.2 },
+  cetico: { art: ['tesla', 'hypatia'], tint: 0x3a8a82, scale: 0.96 },
+};
 
 export class Game extends Phaser.Scene {
   constructor() { super('Game'); }
@@ -37,10 +44,12 @@ export class Game extends Phaser.Scene {
 
     // background layers
     const bgKey = 'bg' + stage.id;
-    buildBackground(this, bgKey, stage);
-    this.add.image(0, 0, bgKey + '_far').setOrigin(0).setScale(2).setScrollFactor(0.25).setDepth(-3000);
-    this.add.image(0, 0, bgKey + '_mid').setOrigin(0).setScale(2).setScrollFactor(0.55).setDepth(-2900);
-    this.add.image(0, 0, bgKey + '_near').setOrigin(0).setScale(2).setScrollFactor(1).setDepth(-2800);
+    if (!addPaintedBackground(this, stage)) {
+      buildBackground(this, bgKey, stage);
+      this.add.image(0, 0, bgKey + '_far').setOrigin(0).setScale(2).setScrollFactor(0.25).setDepth(-3000);
+      this.add.image(0, 0, bgKey + '_mid').setOrigin(0).setScale(2).setScrollFactor(0.55).setDepth(-2900);
+      this.add.image(0, 0, bgKey + '_near').setOrigin(0).setScale(2).setScrollFactor(1).setDepth(-2800);
+    }
 
     // state
     this.enemies = []; this.projectiles = []; this.pickups = []; this.props = [];
@@ -58,6 +67,7 @@ export class Game extends Phaser.Scene {
     // player
     this.refreshPlayerTexture();
     this.player = new Player(this, 'player_tex', 200, 440, this.hero, computeStats(this.hero, save));
+    this.player.setPainted(this.hero.id);
     this.bounds = { minX: 0, maxX: 960 };
 
     // props & weapons
@@ -507,6 +517,10 @@ export class Game extends Phaser.Scene {
       o.name = `${def.name} ${el.name}`;
     }
     const e = new Enemy(this, key, x, y, def, o);
+    // Until each enemy school has its own painting, they appear as tinted "cave shadows"
+    // of the painted heroes (Plato's cave), which keeps the art style consistent.
+    const sh = SHADOW_ART[typeId];
+    if (sh && e.setPainted(sh.art.find((a) => a !== this.hero.id) || sh.art[0])) { e.baseTint = sh.tint; e.paintScale = sh.scale; }
     if (o.elite) e.tintColor = o.elite.tint;
     if (o.elite || o.rival) {
       e.label = this.add.text(x, y, o.name, { fontFamily: FONT, fontSize: '8px', color: o.rival ? '#ff8a1f' : '#5ea8ff', stroke: '#0a0610', strokeThickness: 4 }).setOrigin(0.5, 1);

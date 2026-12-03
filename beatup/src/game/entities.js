@@ -1,6 +1,7 @@
 import { sfx } from '../core/audio.js';
 import { Input } from '../core/input.js';
 import { WALK_TOP, WALK_BOTTOM } from '../data/stages.js';
+import { POSE_MAP } from '../gfx/painted.js';
 
 export const GRAVITY = 1500;
 const SCALE = 2;
@@ -49,10 +50,34 @@ export class Fighter {
   setTex(key) {
     this.key = key;
     this.sheet = this.scene.registry.get('sheet:' + key);
+    if (this.paint) return; // painted art stays; the puppet sheet still provides hand/height metadata
     this.sprite.setTexture(key, this.frameName || 'idle0');
     this.sprite.setOrigin(0.5, this.sheet.footY / this.sheet.fh);
   }
-  frame(n) { if (this.frameName !== n) { this.frameName = n; this.sprite.setFrame(n); } }
+  /** Switch to painted art (registry 'paint:'+id). Returns false when the character has no art yet. */
+  setPainted(id) {
+    const p = this.scene.registry.get('paint:' + id);
+    if (!p) return false;
+    this.paint = p; this.paintPose = null;
+    this.sprite.setTexture(p.key, 'idle');
+    return true;
+  }
+  frame(n) { if (this.frameName !== n) { this.frameName = n; if (!this.paint) this.sprite.setFrame(n); } }
+  renderPainted() {
+    const s = this.sprite, p = this.paint;
+    const m = POSE_MAP[this.frameName] || POSE_MAP.idle0;
+    const f = p.frames[m.pose] || p.frames.idle;
+    if (this.paintPose !== m.pose) { this.paintPose = m.pose; s.setFrame(m.pose); }
+    const flip = this.facing < 0;
+    s.flipX = flip;
+    s.setOrigin(flip ? 1 - f.ax : f.ax, 1);
+    let sy = m.sy;
+    if (m.pose === 'idle' && this.frameName.startsWith('idle')) sy *= 1 + Math.sin(this.scene.time.now / 260) * 0.012;
+    const k = p.scale * (this.paintScale || 1);
+    s.setScale(k * m.sx, k * sy);
+    s.rotation = (m.rot * this.facing) * Math.PI / 180;
+    s.y += m.dy;
+  }
   handPos(back = false) {
     const f = this.sheet.frames[this.frameName];
     const h = back ? f.back : f.hand;
@@ -154,13 +179,14 @@ export class Fighter {
     const s = this.sprite;
     s.x = Math.round(this.x); s.y = Math.round(this.y - this.z);
     s.flipX = this.facing < 0;
+    if (this.paint) this.renderPainted();
     s.setDepth(this.y + (this.depthBias || 0));
     this.shadow.x = this.x; this.shadow.y = this.y + 1; this.shadow.setDepth(this.y - 400);
     const k = Math.max(0.4, 1 - this.z / 300);
     this.shadow.setScale(2.2 * k * (this.sheet.fw / 64), 2 * k);
     if (this.flash > 0) s.setTint(0xffffff).setTintMode(1);
     else if (this.inv > 0 && this.team === 'player') { s.setTintMode(0); s.setTint(0xffffff); s.setAlpha(Math.floor(this.inv / 60) % 2 ? 0.45 : 1); }
-    else { s.setTintMode(0); if (this.tintColor) s.setTint(this.tintColor); else s.clearTint(); s.setAlpha(1); }
+    else { s.setTintMode(0); const tc = this.tintColor || this.baseTint; if (tc) s.setTint(tc); else s.clearTint(); s.setAlpha(1); }
   }
   tickTimers(dt) {
     const ms = dt * 1000;

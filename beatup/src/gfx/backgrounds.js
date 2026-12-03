@@ -1,3 +1,33 @@
+import * as Phaser from 'phaser';
+import agoraFar from '../assets/bg/agora_far.jpg';
+import agoraFloor from '../assets/bg/agora_floor.jpg';
+
+// Painted backgrounds per stage style: a far layer (sky + buildings, parallax 0.5) and a floor
+// strip that scrolls with the fighters. Both are mirror-tiled so they loop without seams.
+export const PAINTED_BG = {
+  agora: { far: agoraFar, floor: agoraFloor, floorY: 336 },
+};
+export function preloadPaintedBg(scene) {
+  for (const k in PAINTED_BG) {
+    if (!scene.textures.exists('bgp_' + k + '_far')) scene.load.image('bgp_' + k + '_far', PAINTED_BG[k].far);
+    if (!scene.textures.exists('bgp_' + k + '_floor')) scene.load.image('bgp_' + k + '_floor', PAINTED_BG[k].floor);
+  }
+}
+/** Adds painted layers if the stage style has art. Returns true on success. */
+export function addPaintedBackground(scene, stage, worldW = stage.length) {
+  const d = PAINTED_BG[stage.theme.style];
+  if (!d || !scene.textures.exists('bgp_' + stage.theme.style + '_far')) return false;
+  const k = 'bgp_' + stage.theme.style;
+  [k + '_far', k + '_floor'].forEach((t) => scene.textures.get(t).setFilter(Phaser.Textures.FilterMode.LINEAR));
+  const farW = (worldW - 960) * 0.5 + 960;
+  const far = scene.add.tileSprite(0, 0, farW, d.floorY + 8, k + '_far').setOrigin(0).setScrollFactor(0.5).setDepth(-3000);
+  const floor = scene.add.tileSprite(0, d.floorY, worldW, 540 - d.floorY, k + '_floor').setOrigin(0).setScrollFactor(1).setDepth(-2800);
+  // soft blend where the floor meets the buildings
+  const g = scene.add.graphics().setScrollFactor(0).setDepth(-2790);
+  for (let i = 0; i < 10; i++) { g.fillStyle(0x140a24, 0.22 * (1 - i / 10)); g.fillRect(0, d.floorY + i, 960, 1); }
+  return { far, floor };
+}
+
 // Procedural parallax backgrounds, painted at 1x and displayed at 2x (pixel art).
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const H = 270;

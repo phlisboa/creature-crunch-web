@@ -28,8 +28,9 @@ Ande contra um inimigo atordoado para agarrá-lo: J dá joelhadas e a 3ª arreme
 - **Loot estilo Diablo**: 5 raridades, 13 afixos, 5 slots e itens lendários com nome único. O loot aparece com feixe de luz e é pego automaticamente (amigável para o jogador casual).
 - **Paper doll**: o equipamento muda a aparência do herói.
 - Progressão: XP, nível, bolsa com 30 espaços, venda de itens, "equipar melhores" com um botão e save automático.
-- Arte 100% procedural: sprites gerados por código, num esqueleto de pixel art com contorno automático.
-- Som e música 100% sintetizados (WebAudio): zero assets de terceiros e zero risco de licença.
+- **Arte pintada (v0.2)**: heróis e cenário da Ágora ilustrados no estilo SaGa Frontier 2 simplificado. São 6 poses por personagem, animadas com transformações (inclinação, respiração, quique). Personagens ainda sem arte usam o boneco procedural como reserva.
+- Enquanto cada escola inimiga não ganha a sua pintura, os inimigos aparecem como "sombras da caverna" (versões tingidas das artes pintadas).
+- **Música**: faixa house/funk de arcade gerada por IA (vidIQ) e tocada em loop. Cada fase começa num trecho diferente, e nos menus a faixa toca abafada (filtro passa-baixa). Os efeitos sonoros continuam sintetizados (WebAudio).
 
 ## As 3 mecânicas inéditas (o "pitch")
 
@@ -62,6 +63,12 @@ Arrogante") e foge rindo. Depois ele volta em fases futuras como Rival, mais for
 ouro **em dobro** e garante um item Raro ou melhor. Cada morte vira uma história de vingança.
 *No MMO:* rivais poderão "migrar" e invadir o mundo de outros jogadores, com recompensa para quem vingar um amigo.
 
+## Como adicionar um personagem pintado
+1. Gere uma folha com 6 poses (grade 3x2: parado, andando, soco, chute, dano, caído), todas viradas para a direita, em fundo verde #00FF00. Salve em `art/raw/<id>_sheet.png`.
+   Se só houver 1 a 3 ilustrações avulsas, use `tools/compose_sheet.py` para montar a folha.
+2. `python3 tools/slice_sheet.py art/raw/<id>_sheet.png src/assets/art/<id> --height 300`
+3. Importe o arquivo em `src/gfx/painted.js` e adicione uma entrada em `PAINTED`. Pronto: o jogo usa a arte no lugar do boneco.
+
 ## Nota sobre personagens reais
 Usamos apenas figuras **históricas falecidas há muito tempo**, retratadas como caricaturas respeitosas e paródicas.
 **Evitamos pessoas vivas** e figuras cujo espólio licencia nome e imagem comercialmente (ex.: Albert Einstein, cujos
@@ -76,6 +83,7 @@ paródicas com nomes alterados ou pedir autorização.
 5. **v1.0 MMO-lite**: hub social (a Ágora), troca de itens, rivais compartilhados, ranking de estilo por semana.
 
 ## Créditos e licenças
-- Código, sprites procedurais, música e efeitos sonoros: originais, gerados neste projeto.
+- Código, sprites procedurais e efeitos sonoros: originais, gerados neste projeto.
+- Ilustrações: geradas com IA (Canva) para este projeto. Música: gerada com IA (vidIQ) para este projeto.
 - Engine: [Phaser 4](https://phaser.io) (licença MIT).
 - Fonte: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) de CodeMan38 (SIL Open Font License, uso comercial permitido).

@@ -1,5 +1,7 @@
 import * as Phaser from 'phaser';
 import { registerFighter } from '../gfx/puppet.js';
+import { preloadPainted, registerPainted } from '../gfx/painted.js';
+import { preloadPaintedBg } from '../gfx/backgrounds.js';
 import { HEROES, ENEMIES, BOSSES } from '../data/characters.js';
 
 function canvas(w, h, draw) {
@@ -10,7 +12,9 @@ function px(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
 
 export class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
+  preload() { preloadPainted(this); preloadPaintedBg(this); }
   create() {
+    registerPainted(this);
     const T = this.textures;
     const add = (k, c) => { if (!T.exists(k)) T.addCanvas(k, c); };
 

@@ -1,4 +1,7 @@
-// 100% synthesized audio (WebAudio) - zero external assets, zero licensing risk.
+// Audio: synthesized SFX (WebAudio) + AI-generated music tracks (vidIQ, owned by the project),
+// with the procedural sequencer kept as a fallback for themes that have no track.
+import mainTrack from '../assets/music/theme_main.mp3';
+const TRACKS = { main: mainTrack };
 let ctx = null, master = null, sfxBus = null, musicBus = null;
 let muted = false;
 
@@ -94,10 +97,43 @@ const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 let seqTimer = null;
 let current = null;
 
+const buffers = {};
+let trackNode = null;
+async function loadTrack(id) {
+  if (!buffers[id]) {
+    const ab = await (await fetch(TRACKS[id])).arrayBuffer();
+    buffers[id] = await ctx.decodeAudioData(ab);
+  }
+  return buffers[id];
+}
+// theme.track: id in TRACKS; theme.filter: lowpass Hz (muffled menu version); theme.rate: playback rate
+function playTrack(theme) {
+  current = { id: theme.id };
+  const mine = current;
+  loadTrack(theme.track).then((buf) => {
+    if (current !== mine) return;
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    src.playbackRate.value = theme.rate || 1;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = theme.filter || 20000;
+    const g = ctx.createGain(); const t = ctx.currentTime;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(theme.vol || 2.4, t + 0.8);
+    src.connect(f); f.connect(g); g.connect(musicBus);
+    src.start(t, theme.offset || 0);
+    trackNode = { src, g, f };
+  }).catch(() => {});
+}
+/** Smoothly sweeps the current track's filter (e.g. open it up when the boss appears). */
+export function setMusicFilter(hz, secs = 0.6) {
+  if (!trackNode || !ctx) return;
+  trackNode.f.frequency.cancelScheduledValues(ctx.currentTime);
+  trackNode.f.frequency.setTargetAtTime(hz, ctx.currentTime, secs / 3);
+}
+
 export function playMusic(theme) {
   if (!ctx) return;
   if (current && current.id === theme.id) return;
   stopMusic();
+  if (theme.track && TRACKS[theme.track]) return playTrack(theme);
   const r = rng(theme.seed);
   const scale = SCALES[theme.scale] || SCALES.minor;
   const root = theme.root;
@@ -139,6 +175,12 @@ function noiseHit(when, dur, freq, vol) {
   n.connect(f); f.connect(g); g.connect(musicBus); n.start(t, Math.random() * 0.5); n.stop(t + dur + 0.05);
 }
 export function stopMusic() {
+  if (trackNode && ctx) {
+    const { src, g } = trackNode; const t = ctx.currentTime;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.35);
+    src.stop(t + 0.4);
+  }
+  trackNode = null;
   if (seqTimer) clearInterval(seqTimer);
   seqTimer = null; current = null;
 }
