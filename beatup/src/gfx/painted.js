@@ -197,12 +197,15 @@ export function animatePainted(F) {
   const fx = F.scene.fx, A = F.anim || (F.anim = { step: 0, ghostAt: 0, impact: null, land: 0 });
   const trail = F.team === 'player' ? p.trail : (F.baseTint || 0x9a7aff);
   const speed = Math.hypot(F.vx || 0, F.vy || 0);
+  // mesh deformation (frame px, see skin.js). With a skin, leans bend the spine instead of tilting the feet.
+  const skin = !!F.skin;
+  const D = { bend: 0, lunge: 0, breathe: 0, bulge: 0, flutter: 0, wind: 0, hair: 1, kick: (A.def && A.def.kick) || 0 };
 
   switch (act.name) {
     case 'idle': {
       const b = Math.sin(now / 260);
-      sy *= 1 + b * 0.014; sx *= 1 - b * 0.006;
-      if (!real) rot += Math.sin(now / 780) * 0.8;
+      if (skin) { D.breathe = 0.5 + b * 0.5; D.bend = Math.sin(now / 780) * 3; D.wind = Math.sin(now / 900) * 1.5; sy *= 1 + b * 0.006; }
+      else { sy *= 1 + b * 0.014; sx *= 1 - b * 0.006; if (!real) rot += Math.sin(now / 780) * 0.8; }
       break;
     }
     case 'walk': {
@@ -210,14 +213,16 @@ export function animatePainted(F) {
       const step = Math.abs(Math.sin(ph));
       dy -= step * (real ? 2 : 5);
       sy *= 1 + (step - 0.5) * 0.03; sx *= 1 - (step - 0.5) * 0.02;
-      if (!real) { rot += Math.sin(ph) * 2.2; pose = Math.sin(ph) > 0 ? 'walk' : 'idle'; }
+      if (!real) { rot += Math.sin(ph) * (skin ? 0.8 : 2.2); pose = Math.sin(ph) > 0 ? 'walk' : 'idle'; }
+      if (skin) { D.bend = 6 + Math.sin(ph * 2) * 4; D.breathe = 0.4; D.bulge = (0.5 - step) * 0.03; }
       break;
     }
     case 'run': {
       const per = 300, ph = (act.t % per) / per * Math.PI * 2;
       const air = Math.abs(Math.sin(ph)); // 0 = foot contact, 1 = flight
       dy -= air * (real ? 4 : 10);
-      rot += (real ? 4 : 11) + Math.sin(ph * 2) * 1.5;
+      rot += (skin ? (real ? 2 : 4) : (real ? 4 : 11)) + Math.sin(ph * 2) * 1.5;
+      if (skin) { D.bend = (real ? 14 : 34) + Math.sin(ph * 2) * 6; D.flutter = 2.5; D.bulge = (1 - air) * 0.05 - air * 0.02; }
       const contact = 1 - air;
       sx *= 1 + contact * 0.07 - air * 0.04; sy *= 1 - contact * 0.08 + air * 0.06;
       if (!real) pose = Math.sin(ph) > 0 ? 'walk' : 'idle';
@@ -229,6 +234,7 @@ export function animatePainted(F) {
     case 'jump_squat': {
       const e = easeOut(clamp01(act.t / 55));
       sy *= 1 - 0.18 * e; sx *= 1 + 0.12 * e;
+      if (skin) { D.bend = 18 * e; D.bulge = 0.08 * e; }
       if (!real) pose = 'idle';
       break;
     }
@@ -245,8 +251,9 @@ export function animatePainted(F) {
       } else {
         const st = Math.max(-1, Math.min(1, vz / 560));
         sy *= 1 + Math.abs(st) * 0.1; sx *= 1 - Math.abs(st) * 0.06;
+        if (skin) { D.bend = lerp(16, -14, (st + 1) / 2); D.flutter = 1.5; }
         if (!real) {
-          rot = lerp(9, -8, (st + 1) / 2); // lean back rising, forward falling
+          rot = lerp(skin ? 4 : 9, skin ? -3 : -8, (st + 1) / 2); // lean back rising, forward falling
           pose = 'walk';
           if (act.name === 'jump_apex') { sx *= 0.96; sy *= 0.94; rot = -2; }
         }
@@ -256,7 +263,8 @@ export function animatePainted(F) {
     }
     case 'land': {
       const e = 1 - easeOut(clamp01(act.t / 120));
-      sy *= 1 - 0.22 * e; sx *= 1 + 0.15 * e;
+      sy *= 1 - (skin ? 0.14 : 0.22) * e; sx *= 1 + (skin ? 0.08 : 0.15) * e;
+      if (skin) { D.bend = 22 * e; D.bulge = 0.12 * e; if (act.t < 20) D.kick = 0; }
       if (!real) pose = 'idle';
       break;
     }
@@ -267,7 +275,8 @@ export function animatePainted(F) {
       break;
     }
     case 'dash': {
-      rot += real ? 4 : 10; sx *= 1.08; sy *= 0.95;
+      rot += skin ? (real ? 2 : 5) : (real ? 4 : 10); sx *= 1.08; sy *= 0.95;
+      if (skin) { D.bend = 30; D.lunge = 10; D.flutter = 3; }
       if (now - A.ghostAt > 35) { A.ghostAt = now; A.wantGhost = { alpha: 0.35, life: 200, tint: trail }; }
       if (Math.floor(act.t / 70) !== A.step) { A.step = Math.floor(act.t / 70); fx.dust(F.x - F.facing * 12, F.y, 1); }
       break;
@@ -277,21 +286,25 @@ export function animatePainted(F) {
       if (it < 0) {
         // wind-up: coil back
         const w = clamp01(act.t / 60);
-        rot -= 5 * w; sx *= 1 - 0.04 * w; sy *= 1 + 0.02 * w; dx -= 3 * w;
+        if (skin) { D.lunge = -14 * w; D.bend = -6 * w; } else { rot -= 5 * w; dx -= 3 * w; }
+        sx *= 1 - 0.04 * w; sy *= 1 + 0.02 * w;
         A.impact = null;
       } else {
         const k = Math.max(0, 1 - it / 90); // impact punch, decays in 90 ms
-        sx *= 1 + 0.1 * k; sy *= 1 - 0.04 * k; dx += 6 * k;
+        if (skin) { D.lunge = 26 * k + 6; D.bend = 8 * k; sx *= 1 + 0.04 * k; dx += 2 * k; }
+        else { sx *= 1 + 0.1 * k; dx += 6 * k; }
+        sy *= 1 - 0.04 * k;
         if (act.name === 'upper') { sy *= 1 + 0.08 * k; dy -= 8 * k; }
         if (act.name === 'kick' && !real) rot -= 6 * k;
-        if (A.impact !== F.move) { A.impact = F.move; A.wantGhost = { alpha: 0.4, life: 110, tint: 0xffffff, sx: 1.22, dx: -F.facing * 10 }; }
+        if (A.impact !== F.move) { A.impact = F.move; D.kick = -260; A.wantGhost = { alpha: 0.4, life: 110, tint: 0xffffff, sx: 1.22, dx: -F.facing * 10 }; }
       }
       break;
     }
     case 'hurt': {
       const k = Math.max(0, 1 - act.t / 160);
       dx += Math.sin(act.t / 16) * 4 * k;
-      if (!real) rot -= 6 * k;
+      if (skin) { D.bend = -26 * k; D.lunge = -10 * k; if (act.t < 20) D.kick = 320; }
+      else if (!real) rot -= 6 * k;
       sx *= 1 - 0.05 * k; sy *= 1 + 0.03 * k;
       break;
     }
@@ -306,6 +319,7 @@ export function animatePainted(F) {
     case 'down': {
       const k = Math.max(0, 1 - act.t / 140);
       sy *= 1 - 0.18 * k; sx *= 1 + 0.08 * k;
+      D.hair = 0.4;
       break;
     }
     case 'getup': {
@@ -319,16 +333,19 @@ export function animatePainted(F) {
     case 'special': {
       if (now - A.ghostAt > 45) { A.ghostAt = now; A.wantGhost = { alpha: 0.35, life: 220, tint: trail }; }
       sy *= 1 + Math.sin(now / 60) * 0.03;
+      if (skin) { D.flutter = 4; D.wind = Math.sin(now / 80) * 6; }
       break;
     }
     case 'victory': {
       const h = Math.abs(Math.sin(now / 220));
       dy -= h * 8; sy *= 1 + h * 0.04;
+      if (skin) { D.breathe = 1; D.bend = -6 * h; }
       break;
     }
     default: break;
   }
 
+  A.def = D;
   // landing dust ring + run start/stop are triggered from gameplay code; here we only draw.
   const f = p.frames[pose] || p.frames[m.pose] || p.frames.idle;
   if (s.texture.key !== f.key) s.setTexture(f.key, f.name);

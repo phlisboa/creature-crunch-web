@@ -2,9 +2,11 @@ import { sfx } from '../core/audio.js';
 import { Input } from '../core/input.js';
 import { WALK_TOP, WALK_BOTTOM } from '../data/stages.js';
 import { animatePainted, ghost } from '../gfx/painted.js';
+import { Skin } from '../gfx/skin.js';
 
 export const GRAVITY = 1500;
 const SCALE = 2;
+const Phaser_WEBGL = 2; // Phaser.WEBGL
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 // ------------------------------------------------------------------
@@ -60,6 +62,8 @@ export class Fighter {
     if (!p) return false;
     this.paint = p; this.paintPose = null;
     this.sprite.setTexture(p.key, 'idle');
+    // deformable mesh skin (WebGL only)
+    if (!this.skin && this.scene.sys.renderer.type === Phaser_WEBGL && this.scene.add.mesh2d) this.skin = new Skin(this);
     return true;
   }
   frame(n) { if (this.frameName !== n) { this.frameName = n; if (!this.paint) this.sprite.setFrame(n); } }
@@ -172,6 +176,7 @@ export class Fighter {
     if (this.flash > 0) s.setTint(0xffffff).setTintMode(1);
     else if (this.inv > 0 && this.team === 'player') { s.setTintMode(0); s.setTint(0xffffff); s.setAlpha(Math.floor(this.inv / 60) % 2 ? 0.45 : 1); }
     else { s.setTintMode(0); const tc = this.tintColor || this.baseTint; if (tc) s.setTint(tc); else s.clearTint(); s.setAlpha(1); }
+    if (this.skin) this.skin.sync();
   }
   tickTimers(dt) {
     const ms = dt * 1000;
@@ -187,6 +192,7 @@ export class Fighter {
   remove() {
     this.removed = true;
     this.sprite.destroy(); this.shadow.destroy();
+    if (this.skin) { this.skin.destroy(); this.skin = null; }
     if (this.label) this.label.destroy();
     if (this.crown) this.crown.destroy();
     if (this.weaponSprite) this.weaponSprite.destroy();

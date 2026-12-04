@@ -76,6 +76,9 @@ Os prompts prontos e os nomes de arquivo estão em [`art/PROMPTS.md`](art/PROMPT
 2. `python3 tools/slice_anim.py <id> --preview` gera `src/assets/art/<id>_anim.png/.json`. O jogo carrega sozinho.
 3. Ação sem folha continua com a animação procedural: squash & stretch, inclinação, cambalhota na corrida+pulo,
    agachamento antes do pulo, aterrissagem, rastro (after-image), smear nos golpes e poeira nos passos.
+4. Todo personagem pintado é desenhado por uma **malha deformável** (Phaser 4 Mesh2D, `src/gfx/skin.js`): a coluna
+   curva em vez de o corpo girar inteiro, cabelo, barba e roupa seguem uma mola (inércia e balanço), o peito respira
+   e, no golpe, o tronco avança com os pés plantados. Vale também para os quadros novos que entrarem.
 
 ## Nota sobre personagens reais
 Usamos apenas figuras **históricas falecidas há muito tempo**, retratadas como caricaturas respeitosas e paródicas.
