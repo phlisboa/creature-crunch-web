@@ -14,7 +14,7 @@ function start() {
     height: 540,
     backgroundColor: '#0b0814',
     pixelArt: true,
-    roundPixels: true,
+    roundPixels: false, // sub-pixel motion for the painted (filtered) art; see Fighter.render
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [Boot, Title, Select, MapScene, Game, Inventory, Results],
   });

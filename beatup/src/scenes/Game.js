@@ -12,6 +12,9 @@ import { fixText } from './Menus.js';
 import { StyleMeter, FX, Projectile, Pickup, Breakable, RANKS } from '../game/systems.js';
 
 const FONT = '"Press Start 2P", monospace';
+export const STEP_MS = 1000 / 60; // simulation tick
+// smooth value noise from layered sines (cheap stand-in for Perlin); returns about -1..1
+const wobble = (t, seed) => (Math.sin(t * 1.0 + seed) + Math.sin(t * 2.31 + seed * 1.7) * 0.5 + Math.sin(t * 4.13 + seed * 3.1) * 0.25) / 1.75;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const ELITES = [
   { name: 'Veloz', speedMul: 1.55, tint: 0x9ad8ff },
@@ -56,7 +59,11 @@ export class Game extends Phaser.Scene {
     this.tokens = new Set();
     this.fx = new FX(this);
     this.style = new StyleMeter();
-    this.hitstopMs = 0; this.timeScale = 1; this.slowMo = 0;
+    this.hitstopTicks = 0; this.timeScale = 1; this.slowMo = 0;
+    // fixed-step simulation (60 Hz) + render interpolation; see update()
+    this.acc = 0; this.alpha = 1; this.tickN = 0; this.simTicks = 0; this.simNow = 0;
+    this.camX = 0; this.pcamX = 0; this.look = 0; this.trauma = 0;
+    this.fpsText = null;
     this.lives = 3;
     this.waveIndex = 0; this.waveActive = false; this.lockX = null; this.camMin = 0;
     this.bossState = 'none'; this.boss = null;
@@ -168,7 +175,7 @@ export class Game extends Phaser.Scene {
       this.hud.bossName.setText(`${b.def.name} · ${b.def.title}`).setVisible(true);
     } else this.hud.bossName.setVisible(false);
     // go arrow
-    const showGo = !this.waveActive && this.bossState === 'none' && this.enemies.length === 0 && this.time.now % 800 < 500 && this.cameras.main.scrollX < this.stage.length - 980;
+    const showGo = !this.waveActive && this.bossState === 'none' && this.enemies.length === 0 && this.time.now % 800 < 500 && this.camX < this.stage.length - 980;
     this.hud.go.setVisible(showGo && this.waveIndex > 0); this.hud.goText.setVisible(showGo && this.waveIndex > 0);
   }
   toast(msg, color = '#ffffff', dur = 2400) {
@@ -200,8 +207,10 @@ export class Game extends Phaser.Scene {
     return false;
   }
   releaseToken(e) { this.tokens.delete(e); }
-  shake(ms, k) { this.cameras.main.shake(ms, k); }
-  hitstop(ms) { this.hitstopMs = Math.max(this.hitstopMs, ms); }
+  // trauma-based shake (Eiserloh, GDC 'Math for Game Programmers: Juicing Your Cameras'): offset = max * trauma^2 * noise
+  shake(ms, k) { this.trauma = Math.min(1, this.trauma + k * 48 + ms / 2500); }
+  hitstop(ms) { this.hitstopTicks = Math.max(this.hitstopTicks, Math.round(ms / STEP_MS)); }
+  fighters() { return this.player ? [this.player, ...this.enemies] : this.enemies; }
   spawnProjectile(cfg) { const p = new Projectile(this, cfg); this.projectiles.push(p); return p; }
 
   // ------------------------------------------------------------------ combat resolution
@@ -261,6 +270,7 @@ export class Game extends Phaser.Scene {
     this.hudTarget = e; this.hudTargetTime = this.time.now;
     const sx = e.x - info.dir * 12, sy = e.y - e.z - e.height * 0.6;
     this.fx.spark(sx, sy, info.crit || heavy, sparkColor);
+    this.fx.impact(sx, sy, info.dir, info.crit || heavy || info.knockdown, sparkColor);
     this.fx.number(e.x + rnd(-12, 12), sy - 20, info.crit ? `${info.dmg}!` : `${info.dmg}`, info.crit ? '#ffe14f' : '#ffffff', info.crit ? 20 : 14);
     if (info.crit) { sfx.crit(); this.hitstop(80); } else { sfx.hit(heavy ? 1.4 : 1); this.hitstop(heavy ? 85 : 45); }
     if (heavy || info.crit) this.shake(90, 0.005);
@@ -367,8 +377,8 @@ export class Game extends Phaser.Scene {
         .sprite.setTexture('star').setScale(3).setTint(0x9ad8ff);
     } else if (id === 'tesla') {
       this.cameras.main.flash(150, 150, 210, 255);
-      const cam = this.cameras.main;
-      this.hittables().filter((e) => e.x > cam.scrollX && e.x < cam.scrollX + 960).forEach((e, i) => {
+      const cx = this.camX;
+      this.hittables().filter((e) => e.x > cx && e.x < cx + 960).forEach((e, i) => {
         this.time.delayedCall(i * 50, () => {
           if (e.dead || e.removed) return;
           const h = p.handPos();
@@ -504,7 +514,7 @@ export class Game extends Phaser.Scene {
     const def = ENEMIES[typeId];
     const cam = this.cameras.main;
     const look = Math.floor(Math.random() * def.looks.length);
-    const x = side > 0 ? cam.scrollX + 960 + 50 + rnd(0, 80) : cam.scrollX - 50 - rnd(0, 80);
+    const x = side > 0 ? this.camX + 960 + 50 + rnd(0, 80) : this.camX - 50 - rnd(0, 80);
     const y = rnd(WALK_TOP + 10, WALK_BOTTOM - 10);
     const sl = this.stageLevel;
     let o = { typeId, hpMul: 1 + 0.55 * (sl - 1), atkMul: 1 + 0.35 * (sl - 1), entering: 900, ...opts };
@@ -532,7 +542,7 @@ export class Game extends Phaser.Scene {
 
   startWave(w) {
     this.waveActive = true;
-    this.lockX = this.cameras.main.scrollX;
+    this.lockX = this.camX;
     let i = 0;
     const list = [];
     for (const [type, n] of w.spawn) for (let k = 0; k < n; k++) list.push(type);
@@ -566,7 +576,7 @@ export class Game extends Phaser.Scene {
     const cam = this.cameras.main;
     this.lockX = this.stage.length - 960;
     const sl = this.stageLevel;
-    const boss = new Enemy(this, 'boss_' + id, cam.scrollX + 1060, 440, { ...def, s: def.look.s }, { boss: true, typeId: id, entering: 1100, hpMul: 1, atkMul: 1, name: def.name });
+    const boss = new Enemy(this, 'boss_' + id, this.camX + 1060, 440, { ...def, s: def.look.s }, { boss: true, typeId: id, entering: 1100, hpMul: 1, atkMul: 1, name: def.name });
     boss.reach = def.reach * def.look.s;
     this.enemies.push(boss);
     this.boss = boss;
@@ -668,26 +678,59 @@ export class Game extends Phaser.Scene {
   }
 
   // ------------------------------------------------------------------ main loop
+  // Fixed 60 Hz simulation decoupled from the display rate ("Fix Your Timestep", Glenn Fiedler):
+  // the same speed and feel on 60/120/144 Hz screens, frame-exact timings for hit-stop, input
+  // buffers and cancels, and a deterministic tick that rollback netcode can later re-simulate.
+  // Rendering interpolates between the last two ticks, so motion stays smooth at any refresh rate.
   update(time, delta) {
-    Input.poll();
-    if (Input.pressed('mute')) this.toast(toggleMute() ? 'Som desligado' : 'Som ligado');
-    if (this.paused) return this.updatePause();
-    if (!this.ended && (Input.pressed('pause'))) return this.openPause();
-    if (!this.ended && Input.pressed('inventory')) { this.scene.launch('Inventory', { from: 'Game' }); this.scene.pause(); return; }
+    if (this.paused) { Input.poll(); return this.updatePause(); }
+    const scale = this.slowMo > 0 ? 0.3 : 1;
+    if (this.slowMo > 0) this.slowMo -= delta;
+    this.acc = Math.min(this.acc + Math.min(delta, 100) * scale, STEP_MS * 6);
+    let first = true;
+    while (this.acc >= STEP_MS) {
+      this.acc -= STEP_MS;
+      if (first) {
+        first = false;
+        Input.poll();
+        if (Input.pressed('mute')) this.toast(toggleMute() ? 'Som desligado' : 'Som ligado');
+        if (Input.pressed('debug')) this.toggleFps();
+        if (!this.ended && Input.pressed('pause')) return this.openPause();
+        if (!this.ended && Input.pressed('inventory')) { this.scene.launch('Inventory', { from: 'Game' }); this.scene.pause(); return; }
+      } else Input.hold();
+      this.simTick(STEP_MS / 1000, time);
+      if (this.ended) return;
+    }
+    this.alpha = this.acc / STEP_MS;
+    this.fx.update(Math.min(delta, 50) / 1000);
+    this.renderCamera(Math.min(delta, 50) / 1000);
+    this.renderAll();
+    this.drawHud();
+    if (this.fpsText) this.fpsText.setText(`${Math.round(this.game.loop.actualFps)} fps · sim 60 Hz · hitstop ${this.hitstopTicks}`);
+  }
 
-    let dt = Math.min(delta, 50) / 1000;
-    if (this.slowMo > 0) { this.slowMo -= delta; dt *= 0.3; }
-    this.fx.update(dt);
-    if (this.hitstopMs > 0) { this.hitstopMs -= delta; this.renderAll(); this.drawHud(); return; }
+  toggleFps() {
+    if (this.fpsText) { this.fpsText.destroy(); this.fpsText = null; return; }
+    this.fpsText = this.add.text(480, 528, '', { fontFamily: FONT, fontSize: '9px', color: '#7cff6a', stroke: '#0a0610', strokeThickness: 4 }).setOrigin(0.5, 1).setScrollFactor(0).setDepth(30000);
+  }
 
+  simTick(dt, time) {
+    this.tickN++;
     const p = this.player;
-    // camera & bounds
-    const cam = this.cameras.main;
+    for (const f of this.fighters()) { f.px = f.x; f.py = f.y; f.pz = f.z; }
+    this.pcamX = this.camX;
+    p.bufferInput(); // presses during hit-stop are kept, not lost
+    if (this.hitstopTicks > 0) { this.hitstopTicks--; return; }
+    this.simTicks++; this.simNow += dt * 1000;
+
+    // camera target (logical, in sim): look-ahead toward where the player is heading, never scrolls back
     const maxCam = this.lockX != null ? this.lockX : this.stage.length - 960;
-    const want = Phaser.Math.Clamp(p.x - 400, this.camMin, maxCam);
-    if (want > cam.scrollX) cam.scrollX += Math.min(want - cam.scrollX, 420 * dt + (want - cam.scrollX) * 0.08);
-    this.camMin = cam.scrollX;
-    this.bounds = { minX: cam.scrollX, maxX: cam.scrollX + 960 };
+    const lookWant = p.facing * (Math.abs(p.vx) > 200 ? 90 : Math.abs(p.vx) > 40 ? 60 : 25);
+    this.look += (lookWant - this.look) * (1 - Math.exp(-2.2 * dt));
+    const want = Phaser.Math.Clamp(p.x - 430 + this.look, this.camMin, maxCam);
+    if (want > this.camX) this.camX += Math.min(want - this.camX, Math.max(60 * dt, (want - this.camX) * (1 - Math.exp(-7 * dt))));
+    this.camMin = this.camX;
+    this.bounds = { minX: this.camX, maxX: this.camX + 960 };
 
     // waves
     const S = this.stage;
@@ -703,7 +746,7 @@ export class Game extends Phaser.Scene {
 
     // update entities
     if (this.bossState !== 'intro') p.update(dt);
-    else { p.frame('idle0'); p.render(); }
+    else p.frame('idle0');
     if (p.state === 'ko' && !this.koHandled) { this.koHandled = true; this.onPlayerDown(); }
     if (p.state !== 'ko') this.koHandled = false;
 
@@ -717,8 +760,15 @@ export class Game extends Phaser.Scene {
       if (!pk.taken && (pk.kind === 'item' || pk.kind === 'food') && pk.age > 500 && !p.dead && Math.abs(pk.x - p.x) < 34 && Math.abs(pk.y - p.y) < 22) this.takePickup(pk, p);
     }
     this.style.update(dt);
-    this.renderAll();
-    this.drawHud();
+  }
+
+  renderCamera(dt) {
+    const cam = this.cameras.main;
+    this.trauma = Math.max(0, this.trauma - 1.6 * dt);
+    const tr = this.trauma * this.trauma, t = this.time.now / 1000 * 22;
+    const x = this.pcamX + (this.camX - this.pcamX) * this.alpha;
+    cam.scrollX = x + 18 * tr * wobble(t, 1.3);
+    cam.scrollY = 11 * tr * wobble(t, 7.9);
   }
 
   separate(dt) {
@@ -733,12 +783,13 @@ export class Game extends Phaser.Scene {
   }
 
   renderAll() {
-    this.player.render();
+    const a = this.alpha;
+    this.player.render(a);
     for (const e of this.enemies) {
       if (e.removed) continue;
-      e.render();
-      if (e.label) { e.label.setPosition(e.x, e.y - e.z - e.height - 14).setDepth(9300).setVisible(e.state !== 'dead'); }
-      if (e.crown) { e.crown.setPosition(e.x, e.y - e.z - e.height - 34).setDepth(9300); }
+      e.render(a);
+      if (e.label) { e.label.setPosition(e.rx, e.ry - e.rz - e.height - 14).setDepth(9300).setVisible(e.state !== 'dead'); }
+      if (e.crown) { e.crown.setPosition(e.rx, e.ry - e.rz - e.height - 34).setDepth(9300); }
     }
   }
 

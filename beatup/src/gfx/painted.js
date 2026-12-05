@@ -121,6 +121,8 @@ export function paintedSprite(scene, x, y, id, height) {
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
+// actions whose transforms must not be smoothed (impacts need their first frame at full strength)
+const SNAP_ACTS = new Set(['jab', 'cross', 'upper', 'kick', 'swing', 'throw', 'knee', 'jkick', 'hurt', 'knock_rise', 'knock_fall', 'down', 'land', 'jump_squat', 'special']);
 
 /** Which action is the fighter performing, and how far into it? */
 function actionOf(F) {
@@ -144,6 +146,7 @@ function actionOf(F) {
     return { name: id, t: F.mt, prog: clamp01(F.mt / F.moveDur), lead, impactT: F.mt - (m.seq.length > 1 ? m.seq[0][1] : 0) };
   }
   if (st === 'dash') return { name: 'run', t: F.t };
+  if (st === 'walk' && F.skidding) return { name: 'skid', t: F.t };
   if (fn.startsWith('run')) return { name: 'run', t: F.t };
   if (fn.startsWith('walk')) return { name: 'walk', t: F.t };
   if (fn.startsWith('idle')) return { name: 'idle', t: F.t };
@@ -170,14 +173,14 @@ function clipFrame(p, act) {
 }
 
 /** Spawn a fading copy of the sprite (after-image / smear). */
-export function ghost(F, { alpha = 0.35, life = 160, tint, sx = 1, sy = 1, dx = 0, fill = true } = {}) {
+export function ghost(F, { alpha = 0.35, life = 160, tint, sx = 1, sy = 1, dx = 0, fill = true, normal = false } = {}) {
   const s = F.sprite;
   if (!s.visible || !s.frame) return;
   const g = F.scene.add.image(s.x + dx, s.y, s.texture.key, s.frame.name)
     .setOrigin(s.originX, s.originY).setScale(s.scaleX * sx, s.scaleY * sy).setRotation(s.rotation)
     .setFlipX(s.flipX).setAlpha(alpha).setDepth(s.depth - 0.5);
   if (tint !== undefined) { g.setTint(tint); if (fill) g.setTintMode(1); }
-  g.setBlendMode(Phaser.BlendModes.ADD);
+  g.setBlendMode(normal ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.ADD);
   F.scene.tweens.add({ targets: g, alpha: 0, scaleX: g.scaleX * (sx > 1 ? 1.08 : 1), duration: life, onComplete: () => g.destroy() });
 }
 
@@ -229,6 +232,18 @@ export function animatePainted(F) {
       const stepN = Math.floor(act.t / (per / 2));
       if (stepN !== A.step) { A.step = stepN; fx.dust(F.x - F.facing * 10, F.y, 2); }
       if (now - A.ghostAt > 55 && speed > 150) { A.ghostAt = now; A.wantGhost = { alpha: 0.28, life: 180, tint: trail }; }
+      // kick-off: the first ~140 ms of a run lean hard into it and stretch forward
+      const rs = F.runT !== undefined ? Math.max(0, 1 - F.runT / 140) : 0;
+      if (rs) { rot += rs * (skin ? 5 : 9); sx *= 1 + rs * 0.08; sy *= 1 - rs * 0.05; if (skin) D.bend += rs * 16; }
+      if (speed > 240 && now - (A.lineAt || 0) > 45) { A.lineAt = now; fx.speedLine && fx.speedLine(F.x - F.facing * 30, F.y - 20 - Math.random() * 100, F.facing); }
+      break;
+    }
+    case 'skid': {
+      // braking: lean back against the slide, feet planted, dust from gameplay code
+      const v = Math.min(1, Math.abs(F.vx) / 300);
+      rot -= (skin ? 4 : 9) * v; sx *= 1 + 0.06 * v; sy *= 1 - 0.06 * v; dy += 1;
+      if (skin) { D.bend = -14 * v; D.flutter = 2; D.bulge = 0.05 * v; }
+      if (!real) pose = 'walk';
       break;
     }
     case 'jump_squat': {
@@ -278,6 +293,7 @@ export function animatePainted(F) {
       rot += skin ? (real ? 2 : 5) : (real ? 4 : 10); sx *= 1.08; sy *= 0.95;
       if (skin) { D.bend = 30; D.lunge = 10; D.flutter = 3; }
       if (now - A.ghostAt > 35) { A.ghostAt = now; A.wantGhost = { alpha: 0.35, life: 200, tint: trail }; }
+      if (now - (A.lineAt || 0) > 35) { A.lineAt = now; fx.speedLine && fx.speedLine(F.x - F.facing * 30, F.y - 20 - Math.random() * 100, F.facing); }
       if (Math.floor(act.t / 70) !== A.step) { A.step = Math.floor(act.t / 70); fx.dust(F.x - F.facing * 12, F.y, 1); }
       break;
     }
@@ -345,9 +361,31 @@ export function animatePainted(F) {
     default: break;
   }
 
+  // turn-around: squeeze the silhouette for ~100 ms when the fighter flips, so turning reads as a motion
+  if (A.lastFacing !== undefined && A.lastFacing !== F.facing) A.turnAt = now;
+  A.lastFacing = F.facing;
+  if (A.turnAt && now - A.turnAt < 110) { const e = easeOut((now - A.turnAt) / 110); sx *= lerp(0.62, 1, e); sy *= lerp(1.04, 1, e); }
+
+  // pose interpolation: locomotion transforms ease toward their target (tau ~35 ms) instead of
+  // snapping when the action changes; strikes, hits and flips stay crisp.
+  const dtR = Math.min(0.05, (F.scene.game.loop.delta || 16) / 1000);
+  const crisp = pivot || SNAP_ACTS.has(act.name);
+  const S = A.sm || (A.sm = { rot, dx, dy });
+  S.rot = ((S.rot % 360) + 540) % 360 - 180;
+  if (crisp) { S.rot = rot; S.dx = dx; S.dy = dy; }
+  else {
+    const k = 1 - Math.exp(-dtR * 28);
+    S.rot += (rot - S.rot) * k; S.dx += (dx - S.dx) * k; S.dy += (dy - S.dy) * k;
+    rot = S.rot; dx = S.dx; dy = S.dy;
+  }
+
   A.def = D;
   // landing dust ring + run start/stop are triggered from gameplay code; here we only draw.
   const f = p.frames[pose] || p.frames[m.pose] || p.frames.idle;
+  // cross-fade: when the drawn frame changes, the old frame lingers for a few frames and fades out,
+  // so 6 painted poses read as a continuous motion instead of hard cuts
+  if (A.lastPose && A.lastPose !== f.name && !SNAP_ACTS.has(act.name)) ghost(F, { alpha: real ? 0.35 : 0.45, life: real ? 70 : 95, normal: true });
+  A.lastPose = f.name;
   if (s.texture.key !== f.key) s.setTexture(f.key, f.name);
   else if (s.frame.name !== f.name) s.setFrame(f.name);
   const flip = F.facing < 0;

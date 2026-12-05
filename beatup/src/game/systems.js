@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 import { sfx } from '../core/audio.js';
 import { GRAVITY } from './entities.js';
 import { RARITIES } from '../data/items.js';
@@ -80,6 +81,31 @@ export class FX {
     g.lineTo(x2, y2); g.strokePath();
     g.lineStyle(2, 0xffffff, 1); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokePath();
     this.s.tweens.add({ targets: g, alpha: 0, duration: 220, onComplete: () => g.destroy() });
+  }
+  /** Impact burst at the hit point: expanding ring + streaks flying along the blow direction. */
+  impact(x, y, dir = 1, big = false, color = 0xffffff) {
+    const s = this.s;
+    const r0 = big ? 0.5 : 0.3, r1 = big ? 2.2 : 1.3;
+    const ring = s.add.image(x, y, 'ring').setScale(r0, r0 * 2.6).setDepth(9001).setTint(color === 0xffffff ? 0xfff6c8 : color).setBlendMode(Phaser.BlendModes.ADD);
+    s.tweens.add({ targets: ring, scaleX: r1, scaleY: r1 * 2.6, alpha: 0, duration: big ? 220 : 150, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
+    const n = big ? 7 : 4;
+    for (let i = 0; i < n; i++) {
+      const a = (dir > 0 ? 0 : Math.PI) + (Math.random() - 0.5) * (big ? 1.6 : 1.1);
+      const len = (big ? 34 : 22) * (0.6 + Math.random() * 0.6);
+      const st = s.add.image(x, y, 'px').setScale(len / 2, big ? 1.6 : 1.2).setRotation(a).setDepth(9002).setTint(0xffffff).setBlendMode(Phaser.BlendModes.ADD);
+      const d = (big ? 70 : 46) * (0.7 + Math.random() * 0.6);
+      s.tweens.add({ targets: st, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, scaleX: 0.2, alpha: 0, duration: big ? 200 : 140, ease: 'Quad.easeOut', onComplete: () => st.destroy() });
+    }
+  }
+  /** Flat dust ring on the floor (landings, knockdowns). */
+  landRing(x, y, k = 1) {
+    const r = this.s.add.image(x, y, 'ring').setScale(0.4 * k, 0.12 * k).setDepth(y - 2).setTint(0xd8c8a8).setAlpha(0.7);
+    this.s.tweens.add({ targets: r, scaleX: 2.2 * k, scaleY: 0.5 * k, alpha: 0, duration: 260, ease: 'Cubic.easeOut', onComplete: () => r.destroy() });
+  }
+  /** Horizontal speed line behind a fast-moving fighter. */
+  speedLine(x, y, dir) {
+    const l = this.s.add.image(x, y, 'px').setScale(14 + Math.random() * 12, 0.9).setDepth(y + 200).setAlpha(0.45).setBlendMode(Phaser.BlendModes.ADD);
+    this.s.tweens.add({ targets: l, x: x - dir * 60, scaleX: 2, alpha: 0, duration: 180, onComplete: () => l.destroy() });
   }
   update(dt) {
     for (let i = this.parts.length - 1; i >= 0; i--) {

@@ -32,6 +32,18 @@ Ande contra um inimigo atordoado para agarrá-lo: J dá joelhadas e a 3ª arreme
 - Enquanto cada escola inimiga não ganha a sua pintura, os inimigos aparecem como "sombras da caverna" (versões tingidas das artes pintadas).
 - **Música**: faixa house/funk de arcade gerada por IA (vidIQ) e tocada em loop. Cada fase começa num trecho diferente, e nos menus a faixa toca abafada (filtro passa-baixa). Os efeitos sonoros continuam sintetizados (WebAudio).
 
+## Movimento e game feel (v0.5)
+
+- **Simulação fixa a 60 Hz com interpolação na renderização** ("Fix Your Timestep"): mesma velocidade e sensação em telas de 60, 120 ou 144 Hz, tempos exatos por quadro e base determinística para o multiplayer com rollback.
+- **Aceleração e desaceleração**: arranque em ~4 quadros, derrapagem ao parar de correr, freio forte ao inverter, inclinação de arranque e de frenagem.
+- **Buffer de comandos** (7 quadros, ~117 ms): soco, pulo e especial apertados um pouco antes (durante hit-stop, recuperação ou aterrissagem) saem no primeiro quadro possível.
+- **Cancelamentos**: depois que o golpe acerta, o especial cancela a qualquer momento e o pulo cancela a partir do ponto de cancelamento do golpe.
+- **Pulo com altura variável** (soltar cedo = pulo curto), controle aéreo leve, "hang time" no ápice e queda um pouco mais rápida.
+- **Hit-stop com tremor** no atingido, **câmera com trauma** (ruído suave em vez de tremida aleatória) e câmera com antecipação na direção do movimento.
+- **Interpolação de poses**: transições suavizadas entre ações de locomoção, crossfade entre quadros pintados, achatamento ao virar.
+- **Partículas**: anel de impacto com estilhaços na direção do golpe, anel de poeira ao aterrissar, linhas de velocidade na corrida e na investida, poeira de derrapagem.
+- Posições subpixel (sem arredondar) para a arte pintada deslizar sem tremer. **`** ou **F3** mostra o FPS.
+
 ## As 3 mecânicas inéditas (o "pitch")
 
 ### 1. IDEIAS: o loot reescreve o seu jeito de lutar

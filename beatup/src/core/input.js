@@ -15,6 +15,7 @@ const KEYMAP = {
   equipBest: ['KeyE'],
   mute: ['KeyM'],
   hero: ['KeyH'],
+  debug: ['Backquote', 'F3'],
   sellJunk: ['KeyV'],
 };
 
@@ -70,6 +71,8 @@ export const Input = {
     if (touch.jump) s.back = true;
     state = s;
   },
+  /** Advance one simulation tick without reading devices: held stays held, nothing is newly pressed. */
+  hold() { prev = state; },
   down(a) { return !!state[a]; },
   pressed(a) { return !!state[a] && !prev[a]; },
   released(a) { return !state[a] && !!prev[a]; },
