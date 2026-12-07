@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>Estatísticas · Stats – Criatura Crunch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --fg: #f4ecd8; --dim: #b9ad95; --gold: #f2c03d; --orange: #ff7a3d; --panel: rgba(18,12,6,.9); --line: rgba(242,192,61,.35); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #0b0805 url(ui/menu-bg.webp) center / cover fixed; color: var(--fg);
+    font-family: Nunito, system-ui, sans-serif; line-height: 1.5; }
+  body::before { content: ""; position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: -1; }
+  main { max-width: 960px; margin: 0 auto; padding: 28px 16px 48px; }
+  h1, h2 { font-family: "Luckiest Guy", "Arial Black", sans-serif; font-weight: 400; color: var(--gold); letter-spacing: 1px; margin: 0; }
+  h1 { font-size: clamp(28px, 6vw, 44px); }
+  h2 { font-size: 22px; margin: 34px 0 10px; }
+  .sub { color: var(--dim); margin: 4px 0 22px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .card .n { font-size: 34px; font-weight: 800; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .card .l { font-size: 13px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+  .bars { display: flex; align-items: flex-end; gap: 3px; height: 140px; padding-top: 8px; }
+  .bars div { flex: 1; background: var(--gold); border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+  .bars div:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap;
+    background: #000; border: 1px solid var(--line); padding: 2px 6px; border-radius: 6px; font-size: 12px; }
+  .axis { display: flex; justify-content: space-between; color: var(--dim); font-size: 12px; margin-top: 4px; }
+  .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .row { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.08); padding: 4px 0; }
+  .row:last-child { border: 0; }
+  .priv p { margin: .4em 0; }
+  .priv .en { color: var(--dim); }
+  button { font: inherit; font-weight: 800; background: var(--gold); color: #1a1206; border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; margin-top: 8px; }
+  a { color: var(--gold); }
+  #err { color: var(--orange); }
+  footer { margin-top: 36px; color: var(--dim); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Estatísticas · Stats</h1>
+  <p class="sub">Quantas pessoas jogaram o Criatura Crunch no navegador · How many people played Creature Crunch in the browser<br>
+    <span id="desde"></span></p>
+  <p id="err"></p>
+
+  <div class="grid">
+    <div class="card"><div class="n" id="jogadores">–</div><div class="l">Jogadores · Players</div></div>
+    <div class="card"><div class="n" id="jogadores_1min">–</div><div class="l">Jogaram 1 min+ · Played 1 min+</div></div>
+    <div class="card"><div class="n" id="sessoes">–</div><div class="l">Sessões · Sessions</div></div>
+    <div class="card"><div class="n" id="horas_total">–</div><div class="l">Horas jogadas · Hours played</div></div>
+    <div class="card"><div class="n" id="min_media_sessao">–</div><div class="l">Min. por sessão · Min. per session</div></div>
+    <div class="card"><div class="n" id="min_media_jogador">–</div><div class="l">Min. por jogador · Min. per player</div></div>
+    <div class="card"><div class="n" id="hoje">–</div><div class="l">Hoje · Today (UTC)</div></div>
+    <div class="card"><div class="n" id="ult7">–</div><div class="l">Últimos 7 dias · Last 7 days</div></div>
+    <div class="card"><div class="n" id="ult30">–</div><div class="l">Últimos 30 dias · Last 30 days</div></div>
+  </div>
+
+  <h2>Jogadores por dia · Players per day</h2>
+  <div class="card"><div class="bars" id="bars"></div><div class="axis"><span id="d0"></span><span id="d1"></span></div></div>
+
+  <div class="split">
+    <div><h2>Idioma · Language</h2><div class="card" id="por_lingua"></div></div>
+    <div><h2>Aparelho · Device</h2><div class="card" id="por_aparelho"></div></div>
+    <div><h2>Modo · Mode</h2><div class="card" id="por_modo"></div></div>
+  </div>
+
+  <h2>Rankings</h2>
+  <div class="grid">
+    <div class="card"><div class="n" id="ranking_tt">–</div><div class="l">Tempos no Time Trial · Time Trial entries</div></div>
+    <div class="card"><div class="n" id="ranking_cerebro">–</div><div class="l">Caça ao Cérebro · Brain Hunt entries</div></div>
+  </div>
+
+  <h2 id="privacidade">Privacidade · Privacy</h2>
+  <div class="card priv">
+    <p>O jogo conta jogadores de forma anônima: guarda só um número aleatório criado no seu navegador, quanto tempo a página do jogo ficou em uso, o modo escolhido, o idioma e se é celular ou PC. Não guarda nome, e-mail, IP nem localização, não usa cookies de rastreamento e não tem anúncios. Se o navegador pedir "Do Not Track", nada é contado.</p>
+    <p class="en">The game counts players anonymously: it only stores a random number created in your browser, how long the game page was in use, the mode picked, the language and whether it is a phone or a PC. No name, e-mail, IP or location, no tracking cookies and no ads. If your browser sends "Do Not Track", nothing is counted.</p>
+    <p id="optState"></p>
+    <button id="opt"></button>
+  </div>
+
+  <footer><a href="/">← Criatura Crunch</a> · <a href="/jogar">Jogar · Play</a> · Preserved and Edited by Pedro Lisboa</footer>
+</main>
+<script>
+(function () {
+  var URL = 'https://vxzdsbzntultmefgwtov.supabase.co/rest/v1/rpc/estatisticas_crunch';
+  var KEY = 'sb_publishable_BP09_OLwN8-ef6JBREcLcg_zbvUkZiy';
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return Number(n || 0).toLocaleString('pt-BR'); };
+  var NOMES = { pt: 'Português', en: 'English', nl: 'Nederlands', cel: 'Celular · Phone', pc: 'PC', menu: 'Só o menu · Menu only',
+    historia: 'História · Story', tt: 'Time Trial', caca: 'Caça ao Cérebro · Brain Hunt', '?': '?' };
+  function lista(el, obj) {
+    var ks = Object.keys(obj || {}).sort(function (a, b) { return obj[b] - obj[a]; });
+    el.innerHTML = ks.length ? '' : '<div class="row"><span>–</span></div>';
+    ks.forEach(function (k) {
+      var r = document.createElement('div'); r.className = 'row';
+      var a = document.createElement('span'); a.textContent = NOMES[k] || k;
+      var b = document.createElement('b'); b.textContent = fmt(obj[k]);
+      r.appendChild(a); r.appendChild(b); el.appendChild(r);
+    });
+  }
+  fetch(URL, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}' })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (d) {
+      ['jogadores', 'jogadores_1min', 'sessoes', 'horas_total', 'min_media_sessao', 'min_media_jogador', 'hoje', 'ult7', 'ult30', 'ranking_tt', 'ranking_cerebro']
+        .forEach(function (k) { $(k).textContent = fmt(d[k]); });
+      lista($('por_lingua'), d.por_lingua); lista($('por_aparelho'), d.por_aparelho); lista($('por_modo'), d.por_modo);
+      var dias = d.dias || [], max = Math.max.apply(null, dias.map(function (x) { return x.n; }).concat([1]));
+      dias.forEach(function (x) {
+        var b = document.createElement('div'); b.style.height = (x.n / max * 100) + '%';
+        b.setAttribute('data-t', x.dia.slice(8, 10) + '/' + x.dia.slice(5, 7) + ': ' + x.n); $('bars').appendChild(b);
+      });
+      if (dias.length) { $('d0').textContent = dias[0].dia.slice(8, 10) + '/' + dias[0].dia.slice(5, 7); $('d1').textContent = 'hoje · today'; }
+      if (d.desde) $('desde').textContent = 'Contando desde · Counting since ' + new Date(d.desde).toLocaleDateString('pt-BR');
+    })
+    .catch(function () { $('err').textContent = 'Não deu para carregar agora. Tente de novo mais tarde. · Could not load right now, try again later.'; });
+
+  function opt() {
+    var off = false; try { off = localStorage.getItem('crunch.semContagem') === '1'; } catch (e) { }
+    $('optState').textContent = off ? 'Este navegador NÃO está sendo contado. · This browser is NOT being counted.'
+                                    : 'Este navegador está sendo contado (anonimamente). · This browser is being counted (anonymously).';
+    $('opt').textContent = off ? 'Voltar a contar · Count me again' : 'Não me contar · Don\'t count me';
+    $('opt').onclick = function () {
+      try { if (off) localStorage.removeItem('crunch.semContagem'); else localStorage.setItem('crunch.semContagem', '1'); } catch (e) { }
+      opt();
+    };
+  }
+  opt();
+})();
+</script>
+</body>
+</html>

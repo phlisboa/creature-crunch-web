@@ -10,7 +10,17 @@
 <meta name="apple-mobile-web-app-title" content="Crunch">
 <link rel="apple-touch-icon" href="ui/icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Criatura Crunch</title>
+<title>Jogar Criatura Crunch / Creature Crunch / Monster Mix (1996) grátis no navegador</title>
+<meta name="description" content="Jogue agora Criatura Crunch – O Monstro (Creature Crunch, Monster Mix), o adventure de 1996, grátis no navegador do PC ou do celular. Play Creature Crunch free online. Speel Monster Mix gratis.">
+<link rel="canonical" href="https://creaturecrunch.pages.dev/jogar">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Criatura Crunch">
+<meta property="og:url" content="https://creaturecrunch.pages.dev/jogar">
+<meta property="og:title" content="Jogar Criatura Crunch / Creature Crunch / Monster Mix (1996) grátis no navegador">
+<meta property="og:description" content="Jogue agora Criatura Crunch – O Monstro (Creature Crunch, Monster Mix), o adventure de 1996, grátis no navegador do PC ou do celular. Play Creature Crunch free online. Speel Monster Mix gratis.">
+<meta property="og:image" content="https://creaturecrunch.pages.dev/apresentacao/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@phlisboa">
 <style>
   :root { --fg: #f4ecd8; --accent: #e8b53a; --panel: rgba(18, 12, 6, .92); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -144,6 +154,21 @@
     #title .panel { max-height: calc(100vh - 36px); overflow-y: auto; max-width: 360px; }
   }
   @media (max-height: 460px) { #title .credit { font-size: 10px; bottom: 3px; } #title { padding-bottom: 16px; } }
+  /* Celular EM PÉ (2026-12-01): usa a altura VISÍVEL de verdade (dvh, sem as barras do navegador), rola se não couber
+     e o rodapé fica no fluxo, nunca por cima da dica. Só vale na vertical: a horizontal continua exatamente como era. */
+  @media (orientation: portrait) {
+    .overlay .panel { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+    #title { height: 100vh; height: 100dvh; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain; touch-action: pan-y; justify-content: flex-start;
+      padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+    #title > .logo { margin-top: auto; flex-shrink: 0; max-height: clamp(80px, 26vh, 284px); max-height: clamp(70px, 22dvh, 284px); }
+    #title > .panel { flex-shrink: 0; max-height: none; overflow: visible; }
+    #title .panel button { margin-top: clamp(5px, 1.1dvh, 10px); padding: clamp(7px, 1.5dvh, 13px); font-size: clamp(14px, 2dvh, 17px); }
+    #title .panel button.small { padding: clamp(5px, 1dvh, 9px); font-size: clamp(12px, 1.7dvh, 14px); }
+    #title .panel > button:first-child { margin-top: 0; }
+    #title .hint { margin-top: clamp(6px, 1.4dvh, 16px); font-size: clamp(11px, 1.6dvh, 13px); }
+    #title .credit { position: static !important; margin-top: auto; padding: 8px 4px 0; flex-shrink: 0; line-height: 1.5; }
+  }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap">
 </head>
@@ -252,6 +277,7 @@
 <script src="jukebox.js"></script>
 <script src="hunt.js"></script>
 <script src="subs.js"></script>
+<script src="contador.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
