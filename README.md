@@ -8,10 +8,14 @@ with no install, in English, Brazilian Portuguese or Dutch.
 
 | | Play now |
 | --- | --- |
-| 🇬🇧 English: **Creature Crunch** | https://criatura-crunch.pages.dev/en |
-| 🇧🇷 Português: **Criatura Crunch – O Monstro** | https://criatura-crunch.pages.dev/ |
-| 🇳🇱 Nederlands: **Monster Mix** | https://criatura-crunch.pages.dev/nl |
-| Straight to the game | https://criatura-crunch.pages.dev/jogar |
+| 🇬🇧 English: **Creature Crunch** | https://creaturecrunch.pages.dev/en |
+| 🇧🇷 Português: **Criatura Crunch – O Monstro** | https://creaturecrunch.pages.dev/ |
+| 🇳🇱 Nederlands: **Monster Mix** | https://creaturecrunch.pages.dev/nl |
+| Straight to the game | https://creaturecrunch.pages.dev/jogar |
+
+The old address, https://criatura-crunch.pages.dev, still works: its landing pages redirect to the new one, and the game,
+saves and Android app keep working there. · O endereço antigo continua funcionando: as páginas de apresentação levam ao
+novo, e o jogo, os saves e o app Android continuam funcionando nele.
 
 > **PT:** Jogue **Criatura Crunch – O Monstro** (1996) grátis no navegador, no PC e no celular, com a dublagem brasileira original da MPO Vídeo, remaster em HD e legendas. Port de fã, sem fins lucrativos. Este repositório tem **só o código**: para jogar, acesse o site; para rodar localmente, use a sua própria cópia do jogo.
 >
@@ -39,7 +43,8 @@ with the original developers or publishers.
 | The engine (`web/engine.js`) and all game UI code | Any art, audio, video or text from the game |
 | Achievements, Time Trial, Brain Hunt, gallery, jukebox, subtitle player | Converted game data (`web/data*`), subtitles, music |
 | Data conversion and remaster tools (`tools/`) | AI model weights |
-| Leaderboard database schema (`supabase/`) | Any secret keys |
+| Leaderboard and anonymous player counter schema (`supabase/`) | Any secret keys |
+| Publishing scripts for Cloudflare Pages (`tools/publish/`) | |
 
 Like [ScummVM](https://github.com/scummvm/scummvm) and other engine reimplementations, the code is free
 and the game files come from your own copy of the game.
@@ -77,6 +82,10 @@ need adjusting for your machine.
 
 The remaster enlarges the original 1996 art 4x with open-source upscaling models plus a color pass.
 It does not draw new art, and the original look is always one click away.
+
+## Publishing / Publicação
+
+See [docs/PUBLISHING.md](docs/PUBLISHING.md) (EN + PT). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 
